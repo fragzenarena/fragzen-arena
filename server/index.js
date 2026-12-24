@@ -906,14 +906,20 @@ app.post('/api/admin/toggle-tickets', adminMiddleware, async (req, res) => {
   writeStore(store);
 
   let notifiedCount = 0;
+  let totalRecipients = 0;
+  let lastError = null;
   if (store.ticketsLive && notifyAll) {
-    const baseUrl = (process.env.PUBLIC_BASE_URL || 'http://localhost:5000').replace(/\/$/, '');
+    const detectedBase = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`;
+    const baseUrl = (process.env.PUBLIC_BASE_URL || detectedBase).replace(/\/$/, '');
     const emails = [
-      ...new Set([
-        ...(store.waitlist || []).map((w) => w.email),
-        ...(store.users || []).map((u) => u.email),
-      ]),
+      ...new Set(
+        [
+          ...(store.waitlist || []).map((w) => w.email),
+          ...(store.users || []).map((u) => u.email),
+        ].filter(Boolean)
+      ),
     ];
+    totalRecipients = emails.length;
     for (const email of emails) {
       const r = await sendMarketingEmail({
         to: email,
@@ -923,11 +929,15 @@ app.post('/api/admin/toggle-tickets', adminMiddleware, async (req, res) => {
         ctaText: 'START BOOKING NOW →',
         ctaUrl: `${baseUrl}/?live=1`,
       });
-      if (r.sent) notifiedCount += 1;
+      if (r.sent) {
+        notifiedCount += 1;
+      } else if (r.note) {
+        lastError = r.note;
+      }
     }
   }
 
-  res.json({ ticketsLive: store.ticketsLive, landingMode: store.landingMode, notifiedCount });
+  res.json({ ticketsLive: store.ticketsLive, landingMode: store.landingMode, notifiedCount, totalRecipients, lastError });
 });
 
 app.delete('/api/admin/bookings/:id', adminMiddleware, (req, res) => {

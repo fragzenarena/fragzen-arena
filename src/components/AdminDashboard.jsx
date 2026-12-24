@@ -153,11 +153,15 @@ export default function AdminDashboard({ onClose }) {
       });
       const data = await res.json();
       setStats((prev) => (prev ? { ...prev, ticketsLive: data.ticketsLive } : prev));
-      setAutoMsg(
-        data.ticketsLive
-          ? `TICKETS ARE NOW LIVE! Sent live launch emails to ${data.notifiedCount} players.`
-          : 'Tickets paused (Pre-Launch Notify Me mode active).'
-      );
+      if (!data.ticketsLive) {
+        setAutoMsg('Tickets paused (Pre-Launch Notify Me mode active).');
+      } else if (data.totalRecipients === 0) {
+        setAutoMsg('TICKETS ARE NOW LIVE! (0 users/waitlist in database yet — register a player first.)');
+      } else if (data.notifiedCount === 0 && data.lastError) {
+        setAutoMsg(`TICKETS ARE NOW LIVE, but email failed: ${data.lastError}`);
+      } else {
+        setAutoMsg(`TICKETS ARE NOW LIVE! Sent live launch emails to ${data.notifiedCount} of ${data.totalRecipients} players.`);
+      }
     } catch (err) {
       setAutoMsg(err.message);
     }
