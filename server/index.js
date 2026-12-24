@@ -136,7 +136,9 @@ app.post('/api/auth/send-register-otp', async (req, res) => {
   const code = createOtp(normalizedEmail, 'register');
   const mail = await sendOtpEmail({ to: normalizedEmail, code, purpose: 'register' });
   if (!mail.sent) {
-    return res.status(500).json({ error: 'Could not send verification code to Gmail. Check SMTP settings.' });
+    return res.status(500).json({
+      error: `Could not send verification code to Gmail.${mail.note ? ` (${mail.note})` : ' Check SMTP settings.'}`,
+    });
   }
   res.json({ ok: true, message: `6-digit verification code sent to ${normalizedEmail}` });
 });

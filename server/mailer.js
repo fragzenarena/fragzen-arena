@@ -75,8 +75,62 @@ export function buildGmailReceiptHtml(booking) {
   </div>`;
 }
 
-export async function sendBookingEmail(booking) {
-  const html = buildGmailReceiptHtml(booking);
+function createGmailTransporter(gmailUser, gmailPass) {
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: gmailUser,
+      pass: gmailPass,
+    },
+    connectionTimeout: 7000,
+    greetingTimeout: 7000,
+    socketTimeout: 10000,
+  });
+}
+
+async function deliverEmail({ to, subject, html }) {
+  const brevoApiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.GMAIL_USER || 'fragzenarena@gmail.com';
+
+  if (brevoApiKey) {
+    try {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'Fragzen Arena', email: senderEmail },
+          to: [{ email: to }],
+          subject,
+          htmlContent: html,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        return {
+          mode: 'brevo_error',
+          sent: false,
+          note: `Brevo API error (${response.status}): ${result.message || 'Check BREVO_API_KEY and verified sender'}`,
+        };
+      }
+      return {
+        mode: 'brevo_api',
+        sent: true,
+        messageId: result.messageId,
+        note: `Dispatched via Brevo HTTPS to ${to}`,
+      };
+    } catch (err) {
+      return {
+        mode: 'brevo_error',
+        sent: false,
+        note: `Brevo error: ${err.message}`,
+      };
+    }
+  }
+
   const gmailUser = process.env.GMAIL_USER;
   const gmailPass = process.env.GMAIL_APP_PASSWORD;
 
@@ -84,42 +138,41 @@ export async function sendBookingEmail(booking) {
     return {
       mode: 'preview',
       sent: false,
-      note: 'Gmail receipt generated in-app. Add GMAIL_USER & GMAIL_APP_PASSWORD in .env for live SMTP delivery.',
-      html,
+      note: 'Email not configured. Add BREVO_API_KEY (recommended for Render) or GMAIL_USER & GMAIL_APP_PASSWORD.',
     };
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: gmailUser,
-        pass: gmailPass,
-      },
-    });
-
+    const transporter = createGmailTransporter(gmailUser, gmailPass);
     const info = await transporter.sendMail({
       from: `"Fragzen Arena" <${gmailUser}>`,
-      to: booking.userEmail,
-      subject: `[CONFIRMED] Fragzen Arena PUBG Squad Pass — ${booking.bookingCode}`,
+      to,
+      subject,
       html,
     });
-
     return {
       mode: 'live_smtp',
       sent: true,
       messageId: info.messageId,
-      note: `Dispatched live to ${booking.userEmail}`,
-      html,
+      note: `Dispatched live to ${to}`,
     };
   } catch (err) {
     return {
       mode: 'smtp_error',
       sent: false,
-      note: `SMTP error: ${err.message}. Receipt available in-app.`,
-      html,
+      note: `SMTP error: ${err.message}`,
     };
   }
+}
+
+export async function sendBookingEmail(booking) {
+  const html = buildGmailReceiptHtml(booking);
+  const res = await deliverEmail({
+    to: booking.userEmail,
+    subject: `[CONFIRMED] Fragzen Arena PUBG Squad Pass — ${booking.bookingCode}`,
+    html,
+  });
+  return { ...res, html };
 }
 
 export async function sendReminderEmail(booking) {
@@ -147,25 +200,11 @@ export async function sendReminderEmail(booking) {
     </a>
   </div>`;
 
-  if (!gmailUser || !gmailPass) {
-    return { sent: false, note: 'SMTP not configured' };
-  }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    await transporter.sendMail({
-      from: `"Fragzen Arena" <${gmailUser}>`,
-      to: booking.userEmail,
-      subject: `[REMINDER] Fragzen Arena Match Day — ${booking.squadName} (${booking.bookingCode})`,
-      html,
-    });
-    return { sent: true };
-  } catch (err) {
-    return { sent: false, note: err.message };
-  }
+  return deliverEmail({
+    to: booking.userEmail,
+    subject: `[REMINDER] Fragzen Arena Match Day — ${booking.squadName} (${booking.bookingCode})`,
+    html,
+  });
 }
 
 export async function sendMarketingEmail({ to, subject, headline, bodyText, ctaText, ctaUrl }) {
@@ -187,25 +226,11 @@ export async function sendMarketingEmail({ to, subject, headline, bodyText, ctaT
     </div>
   </div>`;
 
-  if (!gmailUser || !gmailPass) {
-    return { sent: false, note: 'SMTP not configured' };
-  }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    await transporter.sendMail({
-      from: `"Fragzen Arena" <${gmailUser}>`,
-      to,
-      subject,
-      html,
-    });
-    return { sent: true };
-  } catch (err) {
-    return { sent: false, note: err.message };
-  }
+  return deliverEmail({
+    to,
+    subject,
+    html,
+  });
 }
 
 export async function sendOtpEmail({ to, code, purpose }) {
@@ -229,23 +254,9 @@ export async function sendOtpEmail({ to, code, purpose }) {
     <p style="color:#94a3b8;font-size:12px;">This code expires in 10 minutes.</p>
   </div>`;
 
-  if (!gmailUser || !gmailPass) {
-    return { sent: false, note: 'SMTP not configured' };
-  }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    await transporter.sendMail({
-      from: `"Fragzen Arena" <${gmailUser}>`,
-      to,
-      subject: `[${code}] Fragzen Arena ${purpose === 'reset' ? 'Password Reset' : 'Verification Code'}`,
-      html,
-    });
-    return { sent: true };
-  } catch (err) {
-    return { sent: false, note: err.message };
-  }
+  return deliverEmail({
+    to,
+    subject: `[${code}] Fragzen Arena ${purpose === 'reset' ? 'Password Reset' : 'Verification Code'}`,
+    html,
+  });
 }
