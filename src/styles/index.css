@@ -1,0 +1,257 @@
+:root {
+  --bg-void: #050507;
+  --bg-armor: #0b0b0f;
+  --crimson: #ff1e2d;
+  --gold: #e2e8f0;
+  --bone: #f8fafc;
+  --muted: #94a3b8;
+  --font-hero: 'Syncopate', sans-serif;
+  --font-display: 'Sora', sans-serif;
+  --font-mono: 'Sora', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-void);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+  background: radial-gradient(circle at 18% 18%, rgba(255, 30, 45, 0.16), transparent 46%),
+    radial-gradient(circle at 85% 75%, rgba(148, 163, 184, 0.08), transparent 48%),
+    var(--bg-void);
+  min-height: 100vh;
+  width: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #050508;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--crimson), var(--gold));
+}
+
+.font-hero {
+  font-family: var(--font-hero);
+  text-transform: uppercase;
+}
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono {
+  font-family: var(--font-display);
+}
+
+/* Molten Crimson & Platinum Gold Game Panels */
+.armor-plate {
+  background: linear-gradient(160deg, rgba(16, 17, 26, 0.88), rgba(7, 8, 12, 0.94));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+.armor-plate-gold {
+  background: linear-gradient(155deg, rgba(22, 8, 10, 0.92), rgba(7, 7, 10, 0.97));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 30, 45, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 0 36px rgba(255, 30, 45, 0.2);
+  position: relative;
+}
+
+.tactical-panel {
+  background: linear-gradient(160deg, rgba(16, 17, 26, 0.88), rgba(7, 8, 12, 0.94));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+}
+
+.tactical-panel-glow {
+  background: linear-gradient(155deg, rgba(22, 8, 10, 0.94), rgba(7, 7, 10, 0.98));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 30, 45, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 0 32px rgba(255, 30, 45, 0.18);
+}
+
+@keyframes shimmerFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #ffffff 0%, #cbd5e1 40%, #ff1e2d 75%, #ffffff 100%);
+  background-size: 200% auto;
+  animation: shimmerFlow 5s ease-in-out infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff1e2d 0%, #b91c1c 100%);
+  color: #ffffff;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 0 26px rgba(255, 30, 45, 0.45);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.12);
+  box-shadow: 0 0 38px rgba(255, 30, 45, 0.65);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--bone);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 46, 67, 0.16);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+.container-xl {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.responsive-2col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.hero-split-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.player-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.mobile-hamburger {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .hero-split-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .armor-plate,
+  .armor-plate-gold,
+  .tactical-panel,
+  .tactical-panel-glow {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .desktop-nav {
+    display: none;
+  }
+  .mobile-hamburger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .container-xl {
+    padding: 0 14px;
+  }
+  .player-row-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.input-field {
+  width: 100%;
+  background: rgba(5, 5, 8, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  color: var(--bone);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.25);
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-ticket,
+  #printable-ticket * {
+    visibility: visible !important;
+  }
+  #printable-ticket {
+    position: fixed !important;
+    left: 50% !important;
+    top: 24px !important;
+    transform: translateX(-50%) !important;
+    width: 380px !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
