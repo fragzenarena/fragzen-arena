@@ -91,12 +91,11 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
         <motion.div
           animate={isMobile ? undefined : { scale: [1, 1.05, 1] }}
           transition={isMobile ? undefined : { repeat: Infinity, duration: 14, ease: 'easeInOut' }}
+          className="hero-bg-image"
           style={{
             position: 'absolute',
             inset: 0,
             backgroundImage: 'url(/images/character-lobby.jpg)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'right 15%',
             zIndex: 0,
           }}
         />

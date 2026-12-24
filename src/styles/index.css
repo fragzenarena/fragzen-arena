@@ -216,6 +216,29 @@ body {
   }
 }
 
+.hero-bg-image {
+  background-size: cover;
+  background-position: right 15%;
+  background-repeat: no-repeat;
+}
+
+.arena-bg-section {
+  background-size: cover;
+  background-position: center 15%;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+  .hero-bg-image {
+    background-size: cover;
+    background-position: 68% 12%;
+  }
+  .arena-bg-section {
+    background-size: cover;
+    background-position: center top;
+  }
+}
+
 .input-field {
   width: 100%;
   background: rgba(5, 5, 8, 0.9);

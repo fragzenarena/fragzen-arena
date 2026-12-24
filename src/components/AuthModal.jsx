@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, Phone, X, ShieldCheck, ArrowRight, KeyRound } from 'lucide-react';
 
@@ -16,6 +16,45 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [infoMsg, setInfoMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const otpRefs = useRef([]);
+
+  const handleOtpDigitChange = (index, val) => {
+    const cleaned = val.replace(/\D/g, '');
+    if (!cleaned) {
+      const next = otp.padEnd(6, ' ').split('');
+      next[index] = ' ';
+      setOtp(next.join('').trimEnd());
+      return;
+    }
+    if (cleaned.length > 1) {
+      const pasted = cleaned.slice(0, 6);
+      setOtp(pasted);
+      const focusIdx = Math.min(pasted.length - 1, 5);
+      otpRefs.current[focusIdx]?.focus();
+      return;
+    }
+    const chars = Array.from({ length: 6 }, (_, i) => otp[i] || '');
+    chars[index] = cleaned;
+    setOtp(chars.join(''));
+    if (index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+    if (pasted) {
+      e.preventDefault();
+      setOtp(pasted);
+      otpRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -273,20 +312,51 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
             {tab === 'register' && registerStep === 'otp' && (
               <div>
-                <label className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'block', marginBottom: 6 }}>
+                <label className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'block', marginBottom: 10, textAlign: 'center', letterSpacing: '0.1em' }}>
                   ENTER 6-DIGIT GMAIL VERIFICATION CODE
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <KeyRound size={15} color="#ff1e2d" style={{ position: 'absolute', left: 12, top: 14 }} />
-                  <input
-                    type="text"
-                    placeholder="6-digit code from Gmail"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    className="input-field"
-                    style={{ paddingLeft: 38, letterSpacing: '0.2em', fontWeight: 700 }}
-                    required
-                  />
+                <div
+                  onPaste={handleOtpPaste}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+                    gap: 8,
+                    maxWidth: 340,
+                    margin: '0 auto',
+                  }}
+                >
+                  {Array.from({ length: 6 }, (_, idx) => {
+                    const digit = otp[idx] || '';
+                    return (
+                      <input
+                        key={idx}
+                        ref={(el) => (otpRefs.current[idx] = el)}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                        maxLength={6}
+                        value={digit}
+                        onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                        className="font-hero"
+                        style={{
+                          width: '100%',
+                          height: 52,
+                          textAlign: 'center',
+                          fontSize: 24,
+                          fontWeight: 800,
+                          color: '#ffffff',
+                          background: digit ? 'rgba(255, 30, 45, 0.14)' : 'rgba(5, 5, 8, 0.92)',
+                          border: digit ? '1.5px solid #ff1e2d' : '1px solid rgba(255, 255, 255, 0.18)',
+                          borderRadius: 10,
+                          outline: 'none',
+                          boxShadow: digit ? '0 0 12px rgba(255, 30, 45, 0.25)' : 'none',
+                          transition: 'all 0.15s ease',
+                        }}
+                        required={idx === 0}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}

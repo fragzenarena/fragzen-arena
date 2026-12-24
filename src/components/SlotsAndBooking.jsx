@@ -152,21 +152,20 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
+        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center top',
         }}
       >
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.75) 0%, rgba(5,5,7,0.92) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
             zIndex: 0,
           }}
         />
@@ -208,8 +207,27 @@ export default function SlotsAndBooking({
                   }}
                 >
                   <strong>Registration &amp; Waitlist Confirmed!</strong>
-                  <br />
-                  We&apos;ve locked <strong>{user.email}</strong> on the priority waitlist. Once tickets go live, we will update you immediately!
+                  <div
+                    style={{
+                      margin: '10px auto',
+                      padding: '8px 12px',
+                      borderRadius: 8,
+                      background: 'rgba(5, 5, 8, 0.58)',
+                      border: '1px solid rgba(134, 239, 172, 0.35)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: 'clamp(10px, 3vw, 14px)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                    }}
+                    title={user.email}
+                  >
+                    {user.email}
+                  </div>
+                  Locked on the priority waitlist. Once tickets go live, we will update you immediately!
                 </div>
                 {wlMsg && (
                   <div style={{ fontSize: 13, color: '#cbd5e1', marginBottom: 14 }}>{wlMsg}</div>
@@ -292,21 +310,20 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
+        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center top',
         }}
       >
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.75) 0%, rgba(5,5,7,0.92) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
             zIndex: 0,
           }}
         />
@@ -348,8 +365,27 @@ export default function SlotsAndBooking({
                   }}
                 >
                   <strong>Registration &amp; Waitlist Confirmed!</strong>
-                  <br />
-                  We&apos;ve locked <strong>{user.email}</strong> on the priority waitlist. Once tickets go live, we will update you immediately!
+                  <div
+                    style={{
+                      margin: '10px auto',
+                      padding: '8px 12px',
+                      borderRadius: 8,
+                      background: 'rgba(5, 5, 8, 0.58)',
+                      border: '1px solid rgba(134, 239, 172, 0.35)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: 'clamp(10px, 3vw, 14px)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                    }}
+                    title={user.email}
+                  >
+                    {user.email}
+                  </div>
+                  Locked on the priority waitlist. Once tickets go live, we will update you immediately!
                 </div>
                 {wlMsg && (
                   <div style={{ fontSize: 13, color: '#cbd5e1', marginBottom: 14 }}>{wlMsg}</div>
@@ -496,21 +532,20 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
+        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center top',
         }}
       >
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.75) 0%, rgba(5,5,7,0.92) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
             zIndex: 0,
           }}
         />
@@ -552,8 +587,27 @@ export default function SlotsAndBooking({
                   }}
                 >
                   <strong>Registration &amp; Waitlist Confirmed!</strong>
-                  <br />
-                  We&apos;ve locked <strong>{user.email}</strong> on the priority waitlist. Once tickets go live, we will update you immediately!
+                  <div
+                    style={{
+                      margin: '10px auto',
+                      padding: '8px 12px',
+                      borderRadius: 8,
+                      background: 'rgba(5, 5, 8, 0.58)',
+                      border: '1px solid rgba(134, 239, 172, 0.35)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: 'clamp(10px, 3vw, 14px)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                    }}
+                    title={user.email}
+                  >
+                    {user.email}
+                  </div>
+                  Locked on the priority waitlist. Once tickets go live, we will update you immediately!
                 </div>
                 {wlMsg && (
                   <div style={{ fontSize: 13, color: '#cbd5e1', marginBottom: 14 }}>{wlMsg}</div>
