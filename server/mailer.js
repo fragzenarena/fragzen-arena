@@ -89,8 +89,8 @@ function createGmailTransporter(gmailUser, gmailPass) {
 }
 
 async function deliverEmail({ to, subject, html }) {
-  const brevoApiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.GMAIL_USER || 'fragzenarena@gmail.com';
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+  const senderEmail = (process.env.BREVO_SENDER_EMAIL || process.env.GMAIL_USER || 'fragzenarena@gmail.com').trim();
 
   if (brevoApiKey) {
     try {

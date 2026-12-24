@@ -923,10 +923,10 @@ app.post('/api/admin/toggle-tickets', adminMiddleware, async (req, res) => {
     for (const email of emails) {
       const r = await sendMarketingEmail({
         to: email,
-        subject: 'TICKETS ARE LIVE NOW! — Fragzen Arena Bengaluru (25 Slots)',
-        headline: 'TICKETS ARE OFFICIALLY LIVE!',
-        bodyText: `The wait is over — Fragzen Arena PUBG Squad tickets are LIVE now!\n\nOnly 25 Squad Slots available.\n1st Prize: ₹10,000 • Runner-Up: ₹5,000\n₹2,000 for 4 Players (Complimentary Meal Included)\n\nClick below to start booking your squad right now!`,
-        ctaText: 'START BOOKING NOW →',
+        subject: 'Fragzen Arena — Squad Slots Are Now Open',
+        headline: 'Your Fragzen Arena Squad Access Is Ready',
+        bodyText: `Hi Player,\n\nRegistration for the Fragzen Arena 4-Match Championship (25 Squad Slots, Bengaluru) is now open.\n\nYou can open the booking page below to reserve your squad slot and view your pass details:`,
+        ctaText: 'Open Fragzen Arena Booking',
         ctaUrl: `${baseUrl}/?live=1`,
       });
       if (r.sent) {
