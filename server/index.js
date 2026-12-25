@@ -5,9 +5,9 @@ import bcrypt from 'bcryptjs';
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
+import compression from 'compression';
 import crypto from 'crypto';
-import zlib from 'zlib';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -76,62 +76,7 @@ async function verifyOtp(email, purpose, code) {
   return verifyOtpToken(`${purpose}:${email}`, code);
 }
 
-// Brotli / Gzip response compression middleware
-app.use((req, res, next) => {
-  const accept = req.headers['accept-encoding'] || '';
-  const origWrite = res.write.bind(res);
-  const origEnd = res.end.bind(res);
-  const chunks = [];
-  let bypassed = false;
-
-  const shouldCompress = () => {
-    if (bypassed || res.headersSent) return false;
-    const ct = String(res.getHeader('Content-Type') || '');
-    return /json|text|javascript|svg|xml/.test(ct);
-  };
-
-  res.write = (chunk, encoding, cb) => {
-    if (bypassed) return origWrite(chunk, encoding, cb);
-    if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
-    if (typeof cb === 'function') cb();
-    return true;
-  };
-
-  res.end = (chunk, encoding, cb) => {
-    if (chunk && !bypassed) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
-    if (!shouldCompress() || chunks.length === 0) {
-      bypassed = true;
-      const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
-      return origEnd(body, encoding, cb);
-    }
-    const raw = Buffer.concat(chunks);
-    if (raw.length < 1024) {
-      bypassed = true;
-      return origEnd(raw, cb);
-    }
-    if (accept.includes('br')) {
-      res.setHeader('Content-Encoding', 'br');
-      res.removeHeader('Content-Length');
-      zlib.brotliCompress(raw, (err, out) => {
-        if (err) return origEnd(raw, cb);
-        origEnd(out, cb);
-      });
-      return res;
-    }
-    if (accept.includes('gzip')) {
-      res.setHeader('Content-Encoding', 'gzip');
-      res.removeHeader('Content-Length');
-      zlib.gzip(raw, (err, out) => {
-        if (err) return origEnd(raw, cb);
-        origEnd(out, cb);
-      });
-      return res;
-    }
-    return origEnd(raw, cb);
-  };
-  next();
-});
-
+app.use(compression());
 app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
