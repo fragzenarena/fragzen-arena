@@ -49,10 +49,10 @@ export default function Navbar({ user, activeView, setActiveView, onOpenAuth, on
         >
           <div
             style={{
-              background: '#ffffff',
-              borderRadius: 8,
-              width: 84,
-              height: 46,
+              background: '#000000',
+              borderRadius: 10,
+              width: 48,
+              height: 48,
               overflow: 'hidden',
               border: '1px solid rgba(255, 30, 45, 0.75)',
               display: 'flex',
@@ -62,13 +62,13 @@ export default function Navbar({ user, activeView, setActiveView, onOpenAuth, on
             }}
           >
             <img
-              src="/images/fz-logo.png"
+              src="/images/fz-emblem.jpg"
               alt="FZ Logo"
               style={{
                 width: '100%',
                 height: '100%',
-                objectFit: 'contain',
-                transform: 'scale(1.65)',
+                objectFit: 'cover',
+                transform: 'scale(1.25)',
                 display: 'block',
               }}
             />

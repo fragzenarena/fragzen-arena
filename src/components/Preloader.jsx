@@ -64,12 +64,12 @@ export default function Preloader({ onComplete }) {
             style={{ position: 'relative', zIndex: 2, textAlign: 'center', width: '100%', maxWidth: 460 }}
           >
             <img
-              src="/images/fragzen-logo.jpg"
+              src="/images/fz-emblem.jpg"
               alt="Fragzen Arena Logo"
               style={{
                 width: '100%',
-                maxWidth: 340,
-                borderRadius: 14,
+                maxWidth: 280,
+                borderRadius: 18,
                 border: '1px solid rgba(255, 30, 45, 0.45)',
                 boxShadow: '0 0 40px rgba(255, 30, 45, 0.35)',
                 margin: '0 auto 22px',
