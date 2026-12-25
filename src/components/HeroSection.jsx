@@ -81,7 +81,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
       <div
         style={{
           position: 'relative',
-          minHeight: '84vh',
+          minHeight: '92vh',
           display: 'flex',
           alignItems: 'center',
           overflow: 'hidden',
@@ -109,7 +109,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
           }}
         />
 
-        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: 48, paddingBottom: 56 }}>
+        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: 108, paddingBottom: 56 }}>
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
