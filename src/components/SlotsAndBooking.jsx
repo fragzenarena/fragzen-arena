@@ -156,7 +156,7 @@ export default function SlotsAndBooking({
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 56,
+          paddingTop: 'clamp(140px, 22vw, 180px)',
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.webp)',
         }}
@@ -165,7 +165,7 @@ export default function SlotsAndBooking({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
             zIndex: 0,
           }}
         />
@@ -314,7 +314,7 @@ export default function SlotsAndBooking({
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 56,
+          paddingTop: 'clamp(140px, 22vw, 180px)',
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.webp)',
         }}
@@ -323,7 +323,7 @@ export default function SlotsAndBooking({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
             zIndex: 0,
           }}
         />
@@ -536,7 +536,7 @@ export default function SlotsAndBooking({
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 56,
+          paddingTop: 'clamp(140px, 22vw, 180px)',
           paddingBottom: 80,
           backgroundImage: 'url(/images/character-duo.webp)',
         }}
@@ -545,7 +545,7 @@ export default function SlotsAndBooking({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.48) 0%, rgba(5,5,7,0.84) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
             zIndex: 0,
           }}
         />

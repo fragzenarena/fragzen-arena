@@ -20,7 +20,7 @@ const PLAYER_SLIDES = [
     badge: 'OFFICIAL ARENA',
     title: 'PLAY • COMPETE • CONQUER',
     subtitle: '25 Squad Slots • 4 Intense Matches • Most Kills Wins',
-    img: '/images/fragzen-logo.webp',
+    img: '/images/fz-emblem.webp',
   },
   {
     id: 'duo',
@@ -103,13 +103,14 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
           style={{
             position: 'absolute',
             inset: 0,
-            background:
-              'linear-gradient(90deg, rgba(5,5,8,0.92) 0%, rgba(5,5,8,0.68) 46%, rgba(5,5,8,0.18) 100%), linear-gradient(180deg, rgba(5,5,8,0.15) 0%, rgba(5,5,8,0.88) 100%)',
+            background: isMobile
+              ? 'linear-gradient(180deg, rgba(5,5,8,0.08) 0%, rgba(5,5,8,0.22) 34%, rgba(5,5,8,0.88) 58%, rgba(5,5,8,0.98) 100%)'
+              : 'linear-gradient(90deg, rgba(5,5,8,0.92) 0%, rgba(5,5,8,0.68) 46%, rgba(5,5,8,0.18) 100%), linear-gradient(180deg, rgba(5,5,8,0.15) 0%, rgba(5,5,8,0.88) 100%)',
             zIndex: 1,
           }}
         />
 
-        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: 108, paddingBottom: 56 }}>
+        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: isMobile ? 250 : 108, paddingBottom: 56 }}>
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
@@ -234,72 +235,140 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
           style={{ rotateX: stageRotateX, scale: stageScale, transformStyle: 'preserve-3d', width: '100%' }}
           className="armor-plate-gold"
         >
-          <div style={{ position: 'relative', width: '100%', height: 'clamp(340px, 44vw, 520px)', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', borderRadius: 16 }}>
-            <motion.img
-              key={PLAYER_SLIDES[activeSlide].id}
-              src={PLAYER_SLIDES[activeSlide].img}
-              alt={PLAYER_SLIDES[activeSlide].title}
-              loading="lazy"
-              decoding="async"
-              initial={{ opacity: 0.35, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55 }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center 15%',
-                zIndex: 0,
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'linear-gradient(180deg, rgba(5,5,8,0.05) 30%, rgba(5,5,8,0.9) 95%)',
-                zIndex: 1,
-              }}
-            />
-
-            <div style={{ position: 'relative', zIndex: 2, width: '100%', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16 }}>
-              <div>
-                <div className="font-display" style={{ fontSize: 12, fontWeight: 700, color: '#ffb800', letterSpacing: '0.12em', marginBottom: 4 }}>
-                  {PLAYER_SLIDES[activeSlide].badge}
-                </div>
-                <h2 className="font-hero" style={{ fontSize: 'clamp(26px, 4vw, 44px)', lineHeight: 1.02 }}>
-                  {PLAYER_SLIDES[activeSlide].title}
-                </h2>
-                <p style={{ fontSize: 14, color: '#e2e8f0', marginTop: 6 }}>
-                  {PLAYER_SLIDES[activeSlide].subtitle}
-                </p>
+          {isMobile ? (
+            <div style={{ borderRadius: 16, overflow: 'hidden', background: '#090a0f' }}>
+              <div style={{ position: 'relative', width: '100%', height: 230, overflow: 'hidden' }}>
+                <motion.img
+                  key={PLAYER_SLIDES[activeSlide].id}
+                  src={PLAYER_SLIDES[activeSlide].img}
+                  alt={PLAYER_SLIDES[activeSlide].title}
+                  loading="lazy"
+                  decoding="async"
+                  initial={{ opacity: 0.4, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.45 }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: activeSlide === 0 ? 'contain' : 'cover',
+                    objectPosition: 'center 20%',
+                    background: '#000000',
+                    display: 'block',
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'linear-gradient(180deg, transparent 60%, #090a0f 100%)',
+                  }}
+                />
               </div>
-
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {PLAYER_SLIDES.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    className="font-display"
-                    style={{
-                      padding: '8px 14px',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      border: activeSlide === idx ? '1px solid #ff1e2d' : '1px solid rgba(255,255,255,0.2)',
-                      background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.75)',
-                      color: '#ffffff',
-                    }}
-                  >
-                    0{idx + 1}
-                  </button>
-                ))}
+              <div style={{ padding: '16px 18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div>
+                  <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ffb800', letterSpacing: '0.12em', marginBottom: 4 }}>
+                    {PLAYER_SLIDES[activeSlide].badge}
+                  </div>
+                  <h2 className="font-hero" style={{ fontSize: 24, lineHeight: 1.06 }}>
+                    {PLAYER_SLIDES[activeSlide].title}
+                  </h2>
+                  <p style={{ fontSize: 13, color: '#cbd5e1', marginTop: 6 }}>
+                    {PLAYER_SLIDES[activeSlide].subtitle}
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {PLAYER_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      className="font-display"
+                      style={{
+                        padding: '8px 14px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        border: activeSlide === idx ? '1px solid #ff1e2d' : '1px solid rgba(255,255,255,0.2)',
+                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.75)',
+                        color: '#ffffff',
+                      }}
+                    >
+                      0{idx + 1}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div style={{ position: 'relative', width: '100%', height: 'clamp(340px, 44vw, 520px)', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', borderRadius: 16 }}>
+              <motion.img
+                key={PLAYER_SLIDES[activeSlide].id}
+                src={PLAYER_SLIDES[activeSlide].img}
+                alt={PLAYER_SLIDES[activeSlide].title}
+                loading="lazy"
+                decoding="async"
+                initial={{ opacity: 0.35, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55 }}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: activeSlide === 0 ? 'contain' : 'cover',
+                  objectPosition: 'center 15%',
+                  background: '#000000',
+                  zIndex: 0,
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(5,5,8,0.05) 30%, rgba(5,5,8,0.9) 95%)',
+                  zIndex: 1,
+                }}
+              />
+
+              <div style={{ position: 'relative', zIndex: 2, width: '100%', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16 }}>
+                <div>
+                  <div className="font-display" style={{ fontSize: 12, fontWeight: 700, color: '#ffb800', letterSpacing: '0.12em', marginBottom: 4 }}>
+                    {PLAYER_SLIDES[activeSlide].badge}
+                  </div>
+                  <h2 className="font-hero" style={{ fontSize: 'clamp(26px, 4vw, 44px)', lineHeight: 1.02 }}>
+                    {PLAYER_SLIDES[activeSlide].title}
+                  </h2>
+                  <p style={{ fontSize: 14, color: '#e2e8f0', marginTop: 6 }}>
+                    {PLAYER_SLIDES[activeSlide].subtitle}
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {PLAYER_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      className="font-display"
+                      style={{
+                        padding: '8px 14px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        border: activeSlide === idx ? '1px solid #ff1e2d' : '1px solid rgba(255,255,255,0.2)',
+                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.75)',
+                        color: '#ffffff',
+                      }}
+                    >
+                      0{idx + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </motion.div>
       </div>
 
