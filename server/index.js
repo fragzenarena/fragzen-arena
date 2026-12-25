@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
-import { readStore, writeStore } from './db.js';
+import { connectDatabase, readStore, writeStore } from './db.js';
 import { sendBookingEmail, sendReminderEmail, sendMarketingEmail, sendOtpEmail } from './mailer.js';
 
 dotenv.config();
@@ -970,6 +970,8 @@ if (fs.existsSync(distPath)) {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
+
+await connectDatabase();
 
 app.listen(PORT, () => {
   console.log(`Fragzen Arena server running on http://localhost:${PORT}`);

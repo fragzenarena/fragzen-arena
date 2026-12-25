@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MongoClient } from 'mongodb';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,38 +55,84 @@ const DEFAULT_MENU = [
 // High-concurrency in-memory cache for 1000+ req/sec throughput
 let memoryStore = null;
 let flushTimer = null;
+let mongoCollection = null;
 
-function initStore() {
+function createDefaultStore() {
+  return {
+    users: [],
+    bookings: [],
+    campaigns: [],
+    waitlist: [],
+    ticketsLive: false,
+    landingMode: 'coming_soon',
+    slots: DEFAULT_SLOTS,
+    menu: DEFAULT_MENU,
+  };
+}
+
+function normalizeStore(raw) {
+  const store = raw && typeof raw === 'object' ? { ...raw } : createDefaultStore();
+  if (!Array.isArray(store.users)) store.users = [];
+  if (!Array.isArray(store.bookings)) store.bookings = [];
+  if (!Array.isArray(store.campaigns)) store.campaigns = [];
+  if (!Array.isArray(store.waitlist)) store.waitlist = [];
+  if (typeof store.ticketsLive !== 'boolean') store.ticketsLive = false;
+  if (!store.landingMode) store.landingMode = store.ticketsLive ? 'live' : 'coming_soon';
+  store.slots = DEFAULT_SLOTS;
+  store.menu = DEFAULT_MENU;
+  return store;
+}
+
+function initFileStore() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(STORE_PATH)) {
-    memoryStore = {
-      users: [],
-      bookings: [],
-      campaigns: [],
-      waitlist: [],
-      ticketsLive: false,
-      landingMode: 'coming_soon',
-      slots: DEFAULT_SLOTS,
-      menu: DEFAULT_MENU,
-    };
+    memoryStore = createDefaultStore();
     fs.writeFileSync(STORE_PATH, JSON.stringify(memoryStore, null, 2), 'utf-8');
   } else {
     const raw = fs.readFileSync(STORE_PATH, 'utf-8');
-    memoryStore = JSON.parse(raw);
-    if (!Array.isArray(memoryStore.campaigns)) memoryStore.campaigns = [];
-    if (!Array.isArray(memoryStore.waitlist)) memoryStore.waitlist = [];
-    if (typeof memoryStore.ticketsLive !== 'boolean') memoryStore.ticketsLive = false;
-    if (!memoryStore.landingMode) memoryStore.landingMode = memoryStore.ticketsLive ? 'live' : 'coming_soon';
-    memoryStore.slots = DEFAULT_SLOTS;
-    memoryStore.menu = DEFAULT_MENU;
+    memoryStore = normalizeStore(JSON.parse(raw));
+  }
+}
+
+export async function connectDatabase() {
+  const uri = process.env.MONGODB_URI?.trim();
+  if (!uri) {
+    initFileStore();
+    console.log('Database: using local JSON store (server/data/store.json)');
+    return;
+  }
+
+  try {
+    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
+    await client.connect();
+    const db = client.db('fragzen');
+    mongoCollection = db.collection('app_state');
+
+    const existing = await mongoCollection.findOne({ _id: 'fragzen_store' });
+    if (existing) {
+      const { _id, ...rest } = existing;
+      memoryStore = normalizeStore(rest);
+    } else {
+      memoryStore = createDefaultStore();
+      await mongoCollection.updateOne(
+        { _id: 'fragzen_store' },
+        { $set: memoryStore },
+        { upsert: true }
+      );
+    }
+    console.log('Database: connected to MongoDB Atlas (fragzen.app_state)');
+  } catch (err) {
+    console.error('MongoDB connection failed, falling back to local JSON store:', err.message);
+    mongoCollection = null;
+    initFileStore();
   }
 }
 
 export function readStore() {
   if (!memoryStore) {
-    initStore();
+    initFileStore();
   }
   return memoryStore;
 }
@@ -94,6 +141,13 @@ export function writeStore(data) {
   memoryStore = data;
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = setTimeout(() => {
+    if (mongoCollection) {
+      const { _id, ...payload } = memoryStore;
+      mongoCollection
+        .updateOne({ _id: 'fragzen_store' }, { $set: payload }, { upsert: true })
+        .catch((err) => console.error('MongoDB write error:', err.message));
+      return;
+    }
     fs.promises.writeFile(STORE_PATH, JSON.stringify(memoryStore, null, 2), 'utf-8').catch(() => {});
   }, 50);
 }
