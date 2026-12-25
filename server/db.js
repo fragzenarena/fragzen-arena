@@ -56,6 +56,8 @@ const DEFAULT_MENU = [
 let memoryStore = null;
 let flushTimer = null;
 let mongoCollection = null;
+let otpCollection = null;
+const memoryOtpMap = new Map();
 
 function createDefaultStore() {
   return {
@@ -109,6 +111,8 @@ export async function connectDatabase() {
     await client.connect();
     const db = client.db('fragzen');
     mongoCollection = db.collection('app_state');
+    otpCollection = db.collection('otp_tokens');
+    otpCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
 
     const existing = await mongoCollection.findOne({ _id: 'fragzen_store' });
     if (existing) {
@@ -150,4 +154,33 @@ export function writeStore(data) {
     }
     fs.promises.writeFile(STORE_PATH, JSON.stringify(memoryStore, null, 2), 'utf-8').catch(() => {});
   }, 50);
+}
+
+export async function saveOtpToken(key, code, ttlMs = 10 * 60 * 1000) {
+  const expiresAt = new Date(Date.now() + ttlMs);
+  memoryOtpMap.set(key, { code, expiresAt: expiresAt.getTime() });
+  if (otpCollection) {
+    await otpCollection
+      .updateOne({ _id: key }, { $set: { code, expiresAt } }, { upsert: true })
+      .catch(() => {});
+  }
+}
+
+export async function verifyOtpToken(key, code) {
+  const trimmed = String(code || '').trim();
+  const mem = memoryOtpMap.get(key);
+  if (mem && Date.now() <= mem.expiresAt && mem.code === trimmed) {
+    memoryOtpMap.delete(key);
+    if (otpCollection) otpCollection.deleteOne({ _id: key }).catch(() => {});
+    return true;
+  }
+  if (otpCollection) {
+    const doc = await otpCollection.findOne({ _id: key }).catch(() => null);
+    if (doc && new Date(doc.expiresAt).getTime() >= Date.now() && doc.code === trimmed) {
+      memoryOtpMap.delete(key);
+      await otpCollection.deleteOne({ _id: key }).catch(() => {});
+      return true;
+    }
+  }
+  return false;
 }

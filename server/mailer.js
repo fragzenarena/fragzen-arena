@@ -88,7 +88,20 @@ function createGmailTransporter(gmailUser, gmailPass) {
   });
 }
 
+const emailCircuit = {
+  failures: 0,
+  openUntil: 0,
+};
+
 async function deliverEmail({ to, subject, html }) {
+  if (Date.now() < emailCircuit.openUntil) {
+    return {
+      mode: 'circuit_open',
+      sent: false,
+      note: 'Email service temporarily cooling down after repeated failures. Try again in 30s.',
+    };
+  }
+
   const brevoApiKey = process.env.BREVO_API_KEY?.trim();
   const senderEmail = (process.env.BREVO_SENDER_EMAIL || process.env.GMAIL_USER || 'fragzenarena@gmail.com').trim();
 
@@ -107,15 +120,19 @@ async function deliverEmail({ to, subject, html }) {
           subject,
           htmlContent: html,
         }),
+        signal: AbortSignal.timeout(8000),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
+        emailCircuit.failures += 1;
+        if (emailCircuit.failures >= 5) emailCircuit.openUntil = Date.now() + 30000;
         return {
           mode: 'brevo_error',
           sent: false,
           note: `Brevo API error (${response.status}): ${result.message || 'Check BREVO_API_KEY and verified sender'}`,
         };
       }
+      emailCircuit.failures = 0;
       return {
         mode: 'brevo_api',
         sent: true,
@@ -123,6 +140,8 @@ async function deliverEmail({ to, subject, html }) {
         note: `Dispatched via Brevo HTTPS to ${to}`,
       };
     } catch (err) {
+      emailCircuit.failures += 1;
+      if (emailCircuit.failures >= 5) emailCircuit.openUntil = Date.now() + 30000;
       return {
         mode: 'brevo_error',
         sent: false,

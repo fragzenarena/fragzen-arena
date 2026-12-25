@@ -77,7 +77,7 @@ export default function Navbar({ user, activeView, setActiveView, onOpenAuth, on
             }}
           >
             <img
-              src="/images/fz-emblem.jpg"
+              src="/images/fz-emblem.webp"
               alt="FZ Logo"
               style={{
                 width: '100%',

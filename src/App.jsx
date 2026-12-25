@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { motion, useScroll } from 'framer-motion';
+import { motion, useScroll, AnimatePresence } from 'framer-motion';
 import Preloader from './components/Preloader.jsx';
 import TacticalCanvas from './components/TacticalCanvas.jsx';
 import Navbar from './components/Navbar.jsx';
@@ -194,63 +194,95 @@ export default function App() {
         ticketsLive={ticketsLive}
       />
 
-      <main>
-        {activeView === 'home' && (
-          <>
-            <HeroSection
-              slots={slots}
-              ticketsLive={ticketsLive}
-              onBookNow={() => {
-                if (!ticketsLive) {
-                  if (!user) setAuthModalOpen(true);
-                  else setActiveView('dashboard');
-                } else {
-                  setActiveView('booking');
-                }
-              }}
-              onSecretAdmin={openSecretAdmin}
-            />
-            <SlotsAndBooking
-              slots={slots}
-              menu={menu}
-              user={user}
-              token={token}
-              ticketsLive={ticketsLive}
-              onRequireAuth={() => setAuthModalOpen(true)}
-              onBookingSuccess={handleBookingSuccess}
-            />
-          </>
-        )}
+      <main style={{ position: 'relative', zIndex: 2, minHeight: '70vh' }}>
+        <AnimatePresence mode="wait">
+          {activeView === 'home' && (
+            <motion.div
+              key="view-home"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <HeroSection
+                slots={slots}
+                ticketsLive={ticketsLive}
+                onBookNow={() => {
+                  if (!ticketsLive) {
+                    if (!user) setAuthModalOpen(true);
+                    else setActiveView('dashboard');
+                  } else {
+                    setActiveView('booking');
+                  }
+                }}
+                onSecretAdmin={openSecretAdmin}
+              />
+              <SlotsAndBooking
+                slots={slots}
+                menu={menu}
+                user={user}
+                token={token}
+                ticketsLive={ticketsLive}
+                onRequireAuth={() => setAuthModalOpen(true)}
+                onBookingSuccess={handleBookingSuccess}
+              />
+            </motion.div>
+          )}
 
-        {activeView === 'booking' && ticketsLive && (
-          <SlotsAndBooking
-            slots={slots}
-            menu={menu}
-            user={user}
-            token={token}
-            ticketsLive={ticketsLive}
-            onRequireAuth={() => setAuthModalOpen(true)}
-            onBookingSuccess={handleBookingSuccess}
-          />
-        )}
+          {activeView === 'booking' && ticketsLive && (
+            <motion.div
+              key="view-booking"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <SlotsAndBooking
+                slots={slots}
+                menu={menu}
+                user={user}
+                token={token}
+                ticketsLive={ticketsLive}
+                onRequireAuth={() => setAuthModalOpen(true)}
+                onBookingSuccess={handleBookingSuccess}
+              />
+            </motion.div>
+          )}
 
-        {activeView === 'dashboard' && user && (
-          <Dashboard
-            user={user}
-            bookings={bookings}
-            onBookMore={() => setActiveView('booking')}
-            onLogout={handleLogout}
-          />
-        )}
+          {activeView === 'dashboard' && user && (
+            <motion.div
+              key="view-dashboard"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Dashboard
+                user={user}
+                bookings={bookings}
+                onBookMore={() => setActiveView('booking')}
+                onLogout={handleLogout}
+              />
+            </motion.div>
+          )}
 
-        {activeView === 'admin' && (
-          <AdminDashboard
-            onClose={() => {
-              window.history.pushState({}, '', '/');
-              setActiveView('home');
-            }}
-          />
-        )}
+          {activeView === 'admin' && (
+            <motion.div
+              key="view-admin"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <AdminDashboard
+                onClose={() => {
+                  window.history.pushState({}, '', '/');
+                  setActiveView('home');
+                }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       <AuthModal
@@ -321,7 +353,7 @@ export default function App() {
               }}
             >
               <img
-                src="/images/fz-emblem.jpg"
+                src="/images/fz-emblem.webp"
                 alt="Fragzen Arena"
                 style={{
                   width: '100%',

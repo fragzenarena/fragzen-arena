@@ -20,28 +20,28 @@ const PLAYER_SLIDES = [
     badge: 'OFFICIAL ARENA',
     title: 'PLAY • COMPETE • CONQUER',
     subtitle: '25 Squad Slots • 4 Intense Matches • Most Kills Wins',
-    img: '/images/fragzen-logo.jpg',
+    img: '/images/fragzen-logo.webp',
   },
   {
     id: 'duo',
     badge: 'SQUAD SHOWDOWN',
     title: 'ENTER WITH YOUR SQUAD',
     subtitle: 'Drop into Bengaluru’s premier offline mobile battleground.',
-    img: '/images/character-duo.jpg',
+    img: '/images/character-duo.webp',
   },
   {
     id: 'mobile',
     badge: 'PHONE ONLY TOURNAMENT',
     title: 'IPHONE & ANDROID BATTLEGROUND',
     subtitle: 'Bring your phone only (no laptops). Dedicated high-speed Wi-Fi.',
-    img: '/images/mobile-squad.jpg',
+    img: '/images/mobile-squad.webp',
   },
   {
     id: 'prize',
     badge: 'CHAMPIONSHIP REWARDS',
     title: '₹10,000 1ST • ₹5,000 RUNNER-UP',
     subtitle: 'Top kill-leaders across 4 matches take home ₹15,000 in cash.',
-    img: '/images/prize-trophy.jpg',
+    img: '/images/prize-trophy.webp',
   },
 ];
 
@@ -95,7 +95,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'url(/images/character-lobby.jpg)',
+            backgroundImage: 'url(/images/character-lobby.webp)',
             zIndex: 0,
           }}
         />
@@ -239,6 +239,8 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
               key={PLAYER_SLIDES[activeSlide].id}
               src={PLAYER_SLIDES[activeSlide].img}
               alt={PLAYER_SLIDES[activeSlide].title}
+              loading="lazy"
+              decoding="async"
               initial={{ opacity: 0.35, scale: 1.06 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.55 }}

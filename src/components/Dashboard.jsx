@@ -23,7 +23,7 @@ export default function Dashboard({ user, bookings, onBookMore, onLogout }) {
         minHeight: 'calc(100vh - 120px)',
         paddingTop: 32,
         paddingBottom: 80,
-        backgroundImage: 'url(/images/hero-arena.jpg)',
+        backgroundImage: 'url(/images/hero-arena.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -53,8 +53,10 @@ export default function Dashboard({ user, bookings, onBookMore, onLogout }) {
         }}
       >
         <img
-          src="/images/character-duo.jpg"
+          src="/images/character-duo.webp"
           alt="Fragzen Arena Player Dashboard"
+          loading="lazy"
+          decoding="async"
           style={{
             position: 'absolute',
             inset: 0,
@@ -151,8 +153,10 @@ export default function Dashboard({ user, bookings, onBookMore, onLogout }) {
           }}
         >
           <img
-            src="/images/prize-trophy.jpg"
+            src="/images/prize-trophy.webp"
             alt="Fragzen Arena Prize Pool"
+            loading="lazy"
+            decoding="async"
             style={{
               position: 'absolute',
               inset: 0,

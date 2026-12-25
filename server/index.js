@@ -2,12 +2,17 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
+import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
+import cookieParser from 'cookie-parser';
+import rateLimit from 'express-rate-limit';
+import crypto from 'crypto';
+import zlib from 'zlib';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
-import { connectDatabase, readStore, writeStore } from './db.js';
+import { connectDatabase, readStore, writeStore, saveOtpToken, verifyOtpToken } from './db.js';
 import { sendBookingEmail, sendReminderEmail, sendMarketingEmail, sendOtpEmail } from './mailer.js';
 
 dotenv.config();
@@ -16,42 +21,192 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'frag-xena-toredo-super-secret-2026';
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'FRAGZEN2026';
+const IS_PROD = process.env.NODE_ENV === 'production';
 
-// In-memory 10-min OTP store for Registration & Forgot Password
-const otpStore = new Map();
+// Latency circular buffer for p50 / p95 / p99 monitoring
+const latencySamples = [];
+function recordLatency(ms) {
+  latencySamples.push(ms);
+  if (latencySamples.length > 500) latencySamples.shift();
+}
+function getLatencyStats() {
+  if (latencySamples.length === 0) return { p50: 0, p95: 0, count: 0 };
+  const sorted = [...latencySamples].sort((a, b) => a - b);
+  const p50 = sorted[Math.floor(sorted.length * 0.5)] || 0;
+  const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] || 0;
+  return { p50: Number(p50.toFixed(1)), p95: Number(p95.toFixed(1)), count: sorted.length };
+}
 
-function createOtp(email, purpose) {
+// Argon2id password hashing + backward-compatible bcrypt verification
+async function hashPassword(plain) {
+  return argon2.hash(plain, { type: argon2.argon2id });
+}
+async function verifyPassword(plain, storedHash) {
+  if (!storedHash) return false;
+  if (storedHash.startsWith('$argon2')) {
+    return argon2.verify(storedHash, plain);
+  }
+  return bcrypt.compare(plain, storedHash);
+}
+
+// Strip NoSQL operator keys ($...) & prototype pollution keys
+function sanitizeObject(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeObject);
+  const clean = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (k.startsWith('$') || k === '__proto__' || k === 'constructor') continue;
+    clean[k] = sanitizeObject(v);
+  }
+  return clean;
+}
+
+// Stateless OTP helpers (MongoDB + memory)
+async function createOtp(email, purpose) {
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  otpStore.set(`${purpose}:${email}`, { code, expiresAt: Date.now() + 10 * 60 * 1000 });
+  await saveOtpToken(`${purpose}:${email}`, code, 10 * 60 * 1000);
   return code;
 }
 
-function verifyOtp(email, purpose, code) {
-  const key = `${purpose}:${email}`;
-  const entry = otpStore.get(key);
-  if (!entry || Date.now() > entry.expiresAt) return false;
-  if (entry.code !== String(code).trim()) return false;
-  otpStore.delete(key);
-  return true;
+async function verifyOtp(email, purpose, code) {
+  return verifyOtpToken(`${purpose}:${email}`, code);
 }
 
-app.use(cors());
-app.use(express.json());
+// Brotli / Gzip response compression middleware
+app.use((req, res, next) => {
+  const accept = req.headers['accept-encoding'] || '';
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  const chunks = [];
+  let bypassed = false;
+
+  const shouldCompress = () => {
+    if (bypassed || res.headersSent) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    return /json|text|javascript|svg|xml/.test(ct);
+  };
+
+  res.write = (chunk, encoding, cb) => {
+    if (bypassed) return origWrite(chunk, encoding, cb);
+    if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+    if (typeof cb === 'function') cb();
+    return true;
+  };
+
+  res.end = (chunk, encoding, cb) => {
+    if (chunk && !bypassed) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+    if (!shouldCompress() || chunks.length === 0) {
+      bypassed = true;
+      const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
+      return origEnd(body, encoding, cb);
+    }
+    const raw = Buffer.concat(chunks);
+    if (raw.length < 1024) {
+      bypassed = true;
+      return origEnd(raw, cb);
+    }
+    if (accept.includes('br')) {
+      res.setHeader('Content-Encoding', 'br');
+      res.removeHeader('Content-Length');
+      zlib.brotliCompress(raw, (err, out) => {
+        if (err) return origEnd(raw, cb);
+        origEnd(out, cb);
+      });
+      return res;
+    }
+    if (accept.includes('gzip')) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.removeHeader('Content-Length');
+      zlib.gzip(raw, (err, out) => {
+        if (err) return origEnd(raw, cb);
+        origEnd(out, cb);
+      });
+      return res;
+    }
+    return origEnd(raw, cb);
+  };
+  next();
+});
+
+app.use(cors({ origin: true, credentials: true }));
+app.use(cookieParser());
+app.use(express.json({ limit: '1mb' }));
+
+// API timeouts, sanitization, structured logging & OpenTelemetry-style trace IDs
+app.use((req, res, next) => {
+  req.setTimeout(15000);
+  res.setTimeout(15000);
+  if (req.body && typeof req.body === 'object') req.body = sanitizeObject(req.body);
+  if (req.query && typeof req.query === 'object') req.query = sanitizeObject(req.query);
+
+  const traceId = req.headers['x-trace-id'] || crypto.randomUUID();
+  res.setHeader('X-Trace-Id', traceId);
+  const start = performance.now();
+
+  res.on('finish', () => {
+    if (req.path.startsWith('/api/')) {
+      const durationMs = Number((performance.now() - start).toFixed(1));
+      recordLatency(durationMs);
+      if (process.env.NODE_ENV !== 'test') {
+        console.log(
+          JSON.stringify({
+            ts: new Date().toISOString(),
+            traceId,
+            method: req.method,
+            path: req.path,
+            status: res.statusCode,
+            durationMs,
+          })
+        );
+      }
+    }
+  });
+  next();
+});
+
+// Rate limiting
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many auth attempts. Please wait a few minutes.' },
+});
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 150,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Rate limit exceeded. Slow down slightly.' },
+});
+app.use('/api/auth', authLimiter);
+app.use('/api', apiLimiter);
 
 function signToken(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, name: user.name, provider: user.provider },
+    { id: user.id, email: user.email, name: user.name, provider: user.provider, role: 'player' },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
 }
 
+function setAuthCookie(res, name, token, maxAgeMs) {
+  res.cookie(name, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: IS_PROD,
+    maxAge: maxAgeMs,
+  });
+}
+
 function authMiddleware(req, res, next) {
   const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const bearer = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = bearer || req.cookies?.fxa_session;
   if (!token) {
     return res.status(401).json({ error: 'Authentication required' });
   }
@@ -67,7 +222,8 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     brand: 'Fragzen Arena',
-    smtpConfigured: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+    latency: getLatencyStats(),
+    smtpConfigured: Boolean(process.env.BREVO_API_KEY || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)),
   });
 });
 
@@ -133,7 +289,7 @@ app.post('/api/auth/send-register-otp', async (req, res) => {
   if (store.users.some((u) => u.email === normalizedEmail || (u.phone && u.phone === normalizedPhone))) {
     return res.status(409).json({ error: 'An account with this Gmail or mobile number already exists.' });
   }
-  const code = createOtp(normalizedEmail, 'register');
+  const code = await createOtp(normalizedEmail, 'register');
   const mail = await sendOtpEmail({ to: normalizedEmail, code, purpose: 'register' });
   if (!mail.sent) {
     return res.status(500).json({
@@ -151,14 +307,14 @@ app.post('/api/auth/signup', async (req, res) => {
   }
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPhone = phone.trim();
-  if (!verifyOtp(normalizedEmail, 'register', otp)) {
+  if (!(await verifyOtp(normalizedEmail, 'register', otp))) {
     return res.status(400).json({ error: 'Invalid or expired Gmail verification code.' });
   }
   const store = readStore();
   if (store.users.some((u) => u.email === normalizedEmail || (u.phone && u.phone === normalizedPhone))) {
     return res.status(409).json({ error: 'An account with this Gmail or mobile number already exists.' });
   }
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password);
   const newUser = {
     id: `usr_${Date.now()}`,
     name: name.trim(),
@@ -198,6 +354,7 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 
   const token = signToken(newUser);
+  setAuthCookie(res, 'fxa_session', token, 7 * 24 * 60 * 60 * 1000);
   res.status(201).json({
     token,
     waitlisted,
@@ -222,7 +379,7 @@ app.post('/api/auth/forgot-password', async (req, res) => {
   if (!user) {
     return res.status(404).json({ error: 'No account found with this Gmail address.' });
   }
-  const code = createOtp(normalizedEmail, 'reset');
+  const code = await createOtp(normalizedEmail, 'reset');
   const mail = await sendOtpEmail({ to: normalizedEmail, code, purpose: 'reset' });
   if (!mail.sent) {
     return res.status(500).json({ error: 'Could not send reset email.' });
@@ -237,13 +394,13 @@ app.post('/api/auth/reset-password', async (req, res) => {
     return res.status(400).json({ error: 'Gmail, reset code, and new password are required.' });
   }
   const normalizedEmail = email.trim().toLowerCase();
-  if (!verifyOtp(normalizedEmail, 'reset', otp)) {
+  if (!(await verifyOtp(normalizedEmail, 'reset', otp))) {
     return res.status(400).json({ error: 'Invalid or expired reset code.' });
   }
   const store = readStore();
   const user = store.users.find((u) => u.email === normalizedEmail);
   if (!user) return res.status(404).json({ error: 'Account not found.' });
-  user.passwordHash = await bcrypt.hash(newPassword, 10);
+  user.passwordHash = await hashPassword(newPassword);
   writeStore(store);
   res.json({ ok: true, message: 'Password updated! You can now log in.' });
 });
@@ -262,11 +419,16 @@ app.post('/api/auth/signin', async (req, res) => {
   if (!user || !user.passwordHash) {
     return res.status(401).json({ error: 'Invalid credentials.' });
   }
-  const valid = await bcrypt.compare(password, user.passwordHash);
+  const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) {
     return res.status(401).json({ error: 'Invalid credentials.' });
   }
+  if (!user.passwordHash.startsWith('$argon2')) {
+    user.passwordHash = await hashPassword(password);
+    writeStore(store);
+  }
   const token = signToken(user);
+  setAuthCookie(res, 'fxa_session', token, 7 * 24 * 60 * 60 * 1000);
   res.json({
     token,
     user: {
@@ -377,6 +539,13 @@ app.post('/api/bookings', authMiddleware, async (req, res) => {
   }
 
   const store = readStore();
+  const idempotencyKey = req.headers['idempotency-key']?.toString().trim();
+  if (idempotencyKey) {
+    const existing = store.bookings.find((b) => b.idempotencyKey === idempotencyKey && b.userId === req.user.id);
+    if (existing) {
+      return res.status(200).json({ booking: existing, idempotentReplay: true });
+    }
+  }
   if (!store.ticketsLive) {
     return res.status(403).json({
       error: 'Tickets are not live yet! Join the Notify Me waitlist and we will update you once tickets go live.',
@@ -431,6 +600,7 @@ app.post('/api/bookings', authMiddleware, async (req, res) => {
   const owner = store.users.find((u) => u.id === req.user.id);
   const booking = {
     id: `bkg_${Date.now()}`,
+    ...(idempotencyKey ? { idempotencyKey } : {}),
     bookingCode,
     userId: req.user.id,
     userEmail: req.user.email,
@@ -480,7 +650,8 @@ app.delete('/api/bookings/:id', authMiddleware, (_req, res) => {
 
 function adminMiddleware(req, res, next) {
   const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const bearer = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = bearer || req.cookies?.fxa_admin_session;
   if (!token) {
     return res.status(401).json({ error: 'Admin authentication required' });
   }
@@ -503,12 +674,22 @@ app.post('/api/admin/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid organizer passcode.' });
   }
   const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '24h' });
+  setAuthCookie(res, 'fxa_admin_session', token, 24 * 60 * 60 * 1000);
   res.json({ token });
 });
 
-// Admin Overview (All Squads, Marketing Funnel, Revenue, Velocity & Leads)
-app.get('/api/admin/overview', adminMiddleware, (_req, res) => {
+// Admin Backup Download (JSON snapshot)
+app.get('/api/admin/backup.json', adminMiddleware, (_req, res) => {
   const store = readStore();
+  res.setHeader('Content-Disposition', 'attachment; filename="fragzen-backup.json"');
+  res.json({ exportedAt: new Date().toISOString(), ...store });
+});
+
+// Admin Overview (All Squads, Marketing Funnel, Revenue, Velocity, Latency & Pagination)
+app.get('/api/admin/overview', adminMiddleware, (req, res) => {
+  const store = readStore();
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
   const bookings = store.bookings || [];
   const users = store.users || [];
   const totalBookings = bookings.length;
@@ -575,12 +756,21 @@ app.get('/api/admin/overview', adminMiddleware, (_req, res) => {
       ticketsLive: Boolean(store.ticketsLive),
       landingMode: store.landingMode || (store.ticketsLive ? 'live' : 'coming_soon'),
       dailyVelocity: Object.values(dailyMap).sort((a, b) => a.date.localeCompare(b.date)),
-      smtpConfigured: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+      latency: getLatencyStats(),
+      smtpConfigured: Boolean(process.env.BREVO_API_KEY || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)),
       gmailUser: process.env.GMAIL_USER || '',
+    },
+    pagination: {
+      page,
+      limit,
+      totalBookings,
+      totalPages: Math.max(1, Math.ceil(totalBookings / limit)),
     },
     waitlist: store.waitlist || [],
     unconvertedLeads,
-    bookings: bookings.map(({ emailHtml: _omit, ...rest }) => rest),
+    bookings: bookings
+      .slice((page - 1) * limit, page * limit)
+      .map(({ emailHtml: _omit, ...rest }) => rest),
   });
 });
 

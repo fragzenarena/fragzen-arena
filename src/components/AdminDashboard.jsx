@@ -34,7 +34,13 @@ export default function AdminDashboard({ onClose }) {
   const [leads, setLeads] = useState([]);
   const [waitlist, setWaitlist] = useState([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 250);
+    return () => clearTimeout(t);
+  }, [search]);
 
   // Automation states
   const [testEmailTo, setTestEmailTo] = useState('');
@@ -129,18 +135,26 @@ export default function AdminDashboard({ onClose }) {
   };
 
   const handleDeleteBooking = async (id) => {
+    const previous = bookings;
+    setBookings((prev) => prev.filter((b) => b.id !== id));
     try {
       const res = await fetch(`/api/admin/bookings/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${adminToken}` },
       });
-      if (res.ok) fetchOverview(adminToken);
+      if (res.ok) {
+        fetchOverview(adminToken);
+      } else {
+        setBookings(previous);
+      }
     } catch {
-      // ignore
+      setBookings(previous);
     }
   };
 
   const handleToggleTickets = async (live, notifyAll = false) => {
+    const prevLive = stats?.ticketsLive;
+    setStats((prev) => (prev ? { ...prev, ticketsLive: live } : prev));
     setAutoMsg(live ? 'Switching tickets LIVE & notifying waitlist...' : 'Switching to Pre-Launch (Notify Me) mode...');
     try {
       const res = await fetch('/api/admin/toggle-tickets', {
@@ -307,8 +321,8 @@ export default function AdminDashboard({ onClose }) {
   };
 
   const filtered = bookings.filter((b) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
+    if (!debouncedSearch.trim()) return true;
+    const q = debouncedSearch.toLowerCase();
     return (
       b.squadName?.toLowerCase().includes(q) ||
       b.bookingCode?.toLowerCase().includes(q) ||
@@ -327,7 +341,7 @@ export default function AdminDashboard({ onClose }) {
           minHeight: 'calc(100vh - 120px)',
           paddingTop: 64,
           paddingBottom: 80,
-          backgroundImage: 'url(/images/hero-arena.jpg)',
+          backgroundImage: 'url(/images/hero-arena.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -399,7 +413,7 @@ export default function AdminDashboard({ onClose }) {
         minHeight: 'calc(100vh - 120px)',
         paddingTop: 32,
         paddingBottom: 80,
-        backgroundImage: 'url(/images/hero-arena.jpg)',
+        backgroundImage: 'url(/images/hero-arena.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -430,7 +444,7 @@ export default function AdminDashboard({ onClose }) {
           }}
         >
           <img
-            src="/images/character-duo.jpg"
+            src="/images/character-duo.webp"
             alt="Fragzen Arena Admin"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', opacity: 0.25, zIndex: 0 }}
           />
@@ -519,6 +533,18 @@ export default function AdminDashboard({ onClose }) {
             }}
           >
             {autoMsg}
+          </div>
+        )}
+
+        {/* Skeleton Loader while fetching initial Admin data */}
+        {loading && !stats && (
+          <div style={{ display: 'grid', gap: 16, marginBottom: 20 }}>
+            <div className="skeleton-shimmer" style={{ height: 84 }} />
+            <div className="responsive-2col">
+              <div className="skeleton-shimmer" style={{ height: 110 }} />
+              <div className="skeleton-shimmer" style={{ height: 110 }} />
+            </div>
+            <div className="skeleton-shimmer" style={{ height: 140 }} />
           </div>
         )}
 

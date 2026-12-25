@@ -239,6 +239,18 @@ body {
   }
 }
 
+@keyframes skeletonPulse {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+  100% { opacity: 0.45; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 100%);
+  border-radius: 10px;
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
 .input-field {
   width: 100%;
   background: rgba(5, 5, 8, 0.9);

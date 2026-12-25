@@ -64,7 +64,7 @@ export default function Preloader({ onComplete }) {
             style={{ position: 'relative', zIndex: 2, textAlign: 'center', width: '100%', maxWidth: 460 }}
           >
             <img
-              src="/images/fz-emblem.jpg"
+              src="/images/fz-emblem.webp"
               alt="Fragzen Arena Logo"
               style={{
                 width: '100%',

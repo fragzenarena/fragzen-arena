@@ -158,7 +158,7 @@ export default function SlotsAndBooking({
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.jpg)',
+          backgroundImage: 'url(/images/character-duo.webp)',
         }}
       >
         <div
@@ -259,7 +259,7 @@ export default function SlotsAndBooking({
         zIndex: 2,
         paddingTop: 56,
         paddingBottom: 80,
-        backgroundImage: 'url(/images/character-duo.jpg)',
+        backgroundImage: 'url(/images/character-duo.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
       }}
@@ -316,7 +316,7 @@ export default function SlotsAndBooking({
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.jpg)',
+          backgroundImage: 'url(/images/character-duo.webp)',
         }}
       >
         <div
@@ -538,7 +538,7 @@ export default function SlotsAndBooking({
           zIndex: 2,
           paddingTop: 56,
           paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.jpg)',
+          backgroundImage: 'url(/images/character-duo.webp)',
         }}
       >
         <div

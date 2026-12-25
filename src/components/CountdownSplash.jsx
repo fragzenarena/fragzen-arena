@@ -40,7 +40,7 @@ export default function CountdownSplash({ onComplete }) {
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: 'url(/images/character-duo.jpg)',
+          backgroundImage: 'url(/images/character-duo.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center 20%',
           opacity: 0.28,
