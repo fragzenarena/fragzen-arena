@@ -442,84 +442,133 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
         </motion.div>
       </div>
 
-      {/* Info Cards */}
-      <div className="container-xl" style={{ paddingTop: 24 }}>
-        <div className="responsive-2col">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -4 }}
-            className="armor-plate"
-            style={{ padding: 22 }}
+      {/* Unified Pro Esports Tournament Briefing Bar */}
+      <div className="container-xl" style={{ paddingTop: 28 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
+            background: 'linear-gradient(165deg, rgba(14, 15, 22, 0.96), rgba(6, 7, 10, 0.99))',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            borderTop: '2px solid #ff1e2d',
+          }}
+        >
+          {/* 01 // PRIZE POOL */}
+          <div
+            style={{
+              padding: '24px 26px',
+              borderRight: isMobile ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
+              borderBottom: isMobile ? '1px solid rgba(255, 255, 255, 0.1)' : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
           >
-            <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ffb800', marginBottom: 6 }}>
-              PRIZE POOL • 4 MATCHES
-            </div>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <Trophy size={28} color="#ffb800" />
-              <div>
-                <div className="font-hero" style={{ fontSize: 26, lineHeight: 1.05 }}>
-                  1ST: ₹10,000 • 2ND: ₹5,000
-                </div>
-                <div style={{ fontSize: 12, color: '#94a3b8' }}>Most Kills across 4 matches wins</div>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -4 }}
-            className="armor-plate"
-            style={{ padding: 22 }}
-          >
-            <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ff2e43', marginBottom: 6 }}>
-              DEVICE RULE • PHONE ONLY
-            </div>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <Smartphone size={28} color="#ff2e43" />
-              <div>
-                <div className="font-hero" style={{ fontSize: 26, lineHeight: 1.05 }}>
-                  IPHONE &amp; ANDROID ONLY
-                </div>
-                <div style={{ fontSize: 12, color: '#94a3b8' }}>Bring your phone only — no laptops</div>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -4 }}
-            className="armor-plate"
-            style={{ padding: 22 }}
-          >
-            <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ffb800', marginBottom: 6 }}>
-              FRAGZEN ARENA • BENGALURU
-            </div>
-            <p style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.5, display: 'flex', gap: 6, marginBottom: 10 }}>
-              <MapPin size={16} color="#ff2e43" style={{ flexShrink: 0, marginTop: 2 }} />
-              3rd &amp; 4th Floor, 39/40, Lady Curzon Rd, off Infantry Rd, Shivaji Nagar, Bengaluru 560001
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Clock size={12} color="#ffb800" /> Opens 1:00 PM
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#94a3b8' }}>
+                <span style={{ color: '#ff1e2d' }}>01</span> // PRIZE POOL
               </span>
-              <a
-                href={ARENA_MAPS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="font-display"
-                style={{ fontSize: 11, fontWeight: 700, background: '#ff2e43', color: '#fff', padding: '5px 10px', borderRadius: 6, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-              >
-                MAPS <ExternalLink size={11} />
-              </a>
+              <Trophy size={16} color="#ffb800" />
             </div>
-          </motion.div>
-        </div>
+            <div>
+              <div className="font-esports" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, color: '#ffffff' }}>
+                ₹15,000 <span style={{ color: '#ff1e2d' }}>TOTAL</span>
+              </div>
+              <div className="font-display" style={{ fontSize: 12, color: '#e2e8f0', marginTop: 8, fontWeight: 600 }}>
+                1st: <strong style={{ color: '#ffb800' }}>₹10,000</strong> &nbsp;•&nbsp; 2nd: <strong>₹5,000</strong>
+              </div>
+              <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
+                Most kills across 4 matches wins
+              </div>
+            </div>
+          </div>
+
+          {/* 02 // DEVICE RULE */}
+          <div
+            style={{
+              padding: '24px 26px',
+              borderRight: isMobile ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
+              borderBottom: isMobile ? '1px solid rgba(255, 255, 255, 0.1)' : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#94a3b8' }}>
+                <span style={{ color: '#ff1e2d' }}>02</span> // DEVICE RULE
+              </span>
+              <Smartphone size={16} color="#ff1e2d" />
+            </div>
+            <div>
+              <div className="font-esports" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, color: '#ffffff' }}>
+                PHONE <span style={{ color: '#ff1e2d' }}>ONLY</span>
+              </div>
+              <div className="font-display" style={{ fontSize: 12, color: '#e2e8f0', marginTop: 8, fontWeight: 600 }}>
+                iPhone &amp; Android Smartphones
+              </div>
+              <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
+                No laptops or external gear required
+              </div>
+            </div>
+          </div>
+
+          {/* 03 // ARENA HQ */}
+          <div
+            style={{
+              padding: '24px 26px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#94a3b8' }}>
+                <span style={{ color: '#ff1e2d' }}>03</span> // ARENA HQ
+              </span>
+              <MapPin size={16} color="#ff1e2d" />
+            </div>
+            <div>
+              <div className="font-esports" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, color: '#ffffff' }}>
+                BENGALURU <span style={{ color: '#ff1e2d' }}>LAN</span>
+              </div>
+              <div style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.45, marginTop: 8 }}>
+                3rd &amp; 4th Floor, 39/40 Lady Curzon Rd, Shivaji Nagar 560001
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+                <span className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Clock size={12} color="#ffb800" /> Opens 1:00 PM
+                </span>
+                <a
+                  href={ARENA_MAPS_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-display esports-chamfer"
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    background: '#ff1e2d',
+                    color: '#ffffff',
+                    padding: '6px 12px',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
+                  DIRECTIONS <ExternalLink size={11} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
