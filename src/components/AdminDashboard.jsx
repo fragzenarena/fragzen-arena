@@ -641,6 +641,18 @@ export default function AdminDashboard({ onClose }) {
                   Avg Ticket: ₹{stats.avgTicket} • Upgrades: +₹{stats.upgradeRevenue}
                 </div>
               </div>
+
+              <div className="armor-plate" style={{ padding: 18 }}>
+                <div className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Users size={14} color="#22c55e" /> WEBSITE VISITORS
+                </div>
+                <div className="font-hero" style={{ fontSize: 32, color: '#ffffff', marginTop: 6 }}>
+                  {(stats.totalVisits || 0).toLocaleString('en-IN')}
+                </div>
+                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
+                  Today: <strong style={{ color: '#22c55e' }}>{(stats.todayVisits || 0).toLocaleString('en-IN')}</strong> visits
+                </div>
+              </div>
             </div>
 
             {/* Visual Charts Row */}

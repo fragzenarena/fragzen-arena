@@ -302,7 +302,7 @@ export default function SlotsAndBooking({
           {/* Left: Slot + 4 Players */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
             {/* 1. Select Slot */}
-            <div className="tactical-panel" style={{ borderRadius: 20, padding: 24 }}>
+            <div className="tactical-panel" style={{ borderRadius: 4, borderTop: '2px solid #ff1e2d', padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
                 <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Calendar size={18} color="#ff4d00" /> 1. SELECT MATCH LOBBY
@@ -484,7 +484,7 @@ export default function SlotsAndBooking({
             </div>
 
             {/* 2. Squad Roster */}
-            <div className="tactical-panel" style={{ borderRadius: 20, padding: 24 }}>
+            <div className="tactical-panel" style={{ borderRadius: 4, borderTop: '2px solid #ff1e2d', padding: 24 }}>
               <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 <Users size={18} color="#ff4d00" /> 2. 4-PLAYER SQUAD ROSTER
               </h3>
@@ -508,10 +508,11 @@ export default function SlotsAndBooking({
                     key={idx}
                     className="player-row-grid"
                     style={{
-                      padding: 10,
-                      borderRadius: 12,
-                      background: 'rgba(255,255,255,0.02)',
-                      border: '1px solid rgba(255,255,255,0.06)',
+                      padding: 12,
+                      borderRadius: 4,
+                      background: 'rgba(255,255,255,0.025)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderLeft: '2px solid #ff1e2d',
                     }}
                   >
                     <input
@@ -546,7 +547,7 @@ export default function SlotsAndBooking({
 
           {/* Right: Compulsory 1-of-3 Squad Meal Choice + Main Bill */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <div className="tactical-panel" style={{ borderRadius: 20, padding: 24 }}>
+            <div className="tactical-panel" style={{ borderRadius: 4, borderTop: '2px solid #ff1e2d', padding: 24 }}>
               <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <Coffee size={18} color="#ff1e38" /> 3. CHOOSE SQUAD MEAL (COMPULSORY)
               </h3>
@@ -720,7 +721,7 @@ export default function SlotsAndBooking({
             </div>
 
             {/* Unified Main Bill Summary */}
-            <div className="tactical-panel-glow" style={{ borderRadius: 20, padding: 24 }}>
+            <div className="tactical-panel-glow" style={{ borderRadius: 4, borderTop: '2px solid #ff1e2d', padding: 24 }}>
               <div className="font-mono" style={{ fontSize: 11, color: '#3b82f6', marginBottom: 12 }}>
                 CHECKOUT SUMMARY
               </div>

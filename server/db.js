@@ -65,6 +65,8 @@ function createDefaultStore() {
     bookings: [],
     campaigns: [],
     waitlist: [],
+    totalVisits: 0,
+    dailyVisits: {},
     ticketsLive: false,
     landingMode: 'coming_soon',
     slots: DEFAULT_SLOTS,
@@ -78,6 +80,8 @@ function normalizeStore(raw) {
   if (!Array.isArray(store.bookings)) store.bookings = [];
   if (!Array.isArray(store.campaigns)) store.campaigns = [];
   if (!Array.isArray(store.waitlist)) store.waitlist = [];
+  if (typeof store.totalVisits !== 'number') store.totalVisits = 0;
+  if (!store.dailyVisits || typeof store.dailyVisits !== 'object') store.dailyVisits = {};
   if (typeof store.ticketsLive !== 'boolean') store.ticketsLive = false;
   if (!store.landingMode) store.landingMode = store.ticketsLive ? 'live' : 'coming_soon';
   store.slots = DEFAULT_SLOTS;

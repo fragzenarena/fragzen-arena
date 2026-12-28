@@ -30,10 +30,14 @@ export default function App() {
   const [slots, setSlots] = useState([]);
   const [menu, setMenu] = useState([]);
   const [ticketsLive, setTicketsLive] = useState(false);
-  const [showCountdown, setShowCountdown] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState('');
+  const [showCountdown, setShowCountdown] = useState(() => {
+    return new URLSearchParams(window.location.search).get('live') === '1';
+  });
   const [bookings, setBookings] = useState([]);
   const [printedTicket, setPrintedTicket] = useState(null);
   const [toast, setToast] = useState('');
+  const trackedRef = React.useRef(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -42,10 +46,12 @@ export default function App() {
 
   const fetchPublicData = useCallback(async () => {
     try {
+      const trackParam = !trackedRef.current ? '?track=1' : '';
+      trackedRef.current = true;
       const [slotsRes, menuRes, cfgRes] = await Promise.all([
         fetch('/api/slots'),
         fetch('/api/menu'),
-        fetch('/api/config'),
+        fetch(`/api/config${trackParam}`),
       ]);
       if (slotsRes.ok) {
         const sData = await slotsRes.json();
@@ -59,10 +65,13 @@ export default function App() {
         const cData = await cfgRes.json();
         const isLive = Boolean(cData.ticketsLive);
         setTicketsLive(isLive);
+        if (cData.googleClientId) setGoogleClientId(cData.googleClientId);
         const fromGmail = new URLSearchParams(window.location.search).get('live') === '1';
         if (isLive && fromGmail) {
           setShowCountdown(true);
           setActiveView('booking');
+        } else if (fromGmail && !isLive) {
+          setShowCountdown(false);
         }
       }
     } catch {
@@ -174,11 +183,12 @@ export default function App() {
           zIndex: 9998,
         }}
       />
-      {!loaded && <Preloader onComplete={() => setLoaded(true)} />}
-      {loaded && showCountdown && (
+      {!loaded && !showCountdown && <Preloader onComplete={() => setLoaded(true)} />}
+      {showCountdown && (
         <CountdownSplash
           onComplete={() => {
             setShowCountdown(false);
+            setLoaded(true);
             window.history.replaceState({}, '', '/');
           }}
         />
@@ -194,7 +204,7 @@ export default function App() {
         ticketsLive={ticketsLive}
       />
 
-      <main style={{ position: 'relative', zIndex: 2, minHeight: '70vh' }}>
+      <main style={{ position: 'relative', zIndex: 2, minHeight: '70vh', visibility: showCountdown ? 'hidden' : 'visible' }}>
         <AnimatePresence mode="wait">
           {activeView === 'home' && (
             <motion.div
@@ -289,6 +299,7 @@ export default function App() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+        googleClientId={googleClientId}
       />
 
       <TicketPrinterModal

@@ -58,37 +58,23 @@ export default function Navbar({ user, activeView, setActiveView, onOpenAuth, on
           gap: 24,
         }}
       >
-        {/* Left: SpaceX-style Clean Emblem + Wordmark */}
+        {/* Left: Pure SpaceX-style Clean Wordmark */}
         <div
           onClick={() => handleNav('home')}
           style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flexShrink: 0 }}
         >
-          <div
+          <img
+            src="/images/fz-emblem.webp"
+            alt="FZ"
             style={{
-              background: '#000000',
-              borderRadius: 6,
-              width: 36,
-              height: 36,
-              overflow: 'hidden',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              width: 28,
+              height: 28,
+              objectFit: 'cover',
+              borderRadius: 4,
+              display: 'block',
             }}
-          >
-            <img
-              src="/images/fz-emblem.webp"
-              alt="FZ Logo"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transform: 'scale(1.25)',
-                display: 'block',
-              }}
-            />
-          </div>
-          <span className="font-hero" style={{ fontSize: 16, letterSpacing: '0.16em', color: '#ffffff' }}>
+          />
+          <span className="font-hero" style={{ fontSize: 15, letterSpacing: '0.2em', color: '#ffffff' }}>
             FRAG<span style={{ color: '#ff1e2d' }}>Z</span>EN ARENA
           </span>
         </div>

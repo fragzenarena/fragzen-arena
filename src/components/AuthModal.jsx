@@ -1,8 +1,21 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, Phone, X, ShieldCheck, ArrowRight, KeyRound } from 'lucide-react';
 
-export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
+const EMAIL_TYPOS = {
+  'gnail.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'outlok.com': 'outlook.com',
+  'hotnail.com': 'hotmail.com',
+};
+
+export default function AuthModal({ isOpen, onClose, onAuthSuccess, googleClientId }) {
   const [tab, setTab] = useState('register'); // 'register' | 'login' | 'forgot'
   const [registerStep, setRegisterStep] = useState('details'); // 'details' | 'otp'
   const [forgotStep, setForgotStep] = useState('email'); // 'email' | 'reset'
@@ -17,6 +30,60 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const otpRefs = useRef([]);
+  const googleBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen || !googleClientId || !googleBtnRef.current) return;
+    let cancelled = false;
+
+    const initGoogle = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async (response) => {
+          setError('');
+          setLoading(true);
+          try {
+            const res = await fetch('/api/auth/google', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: response.credential }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Google sign-in failed');
+            onAuthSuccess(data.user, data.token);
+            onClose();
+          } catch (err) {
+            setError(err.message);
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        width: '100%',
+        text: 'continue_with',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogle();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = initGoogle;
+      document.head.appendChild(script);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, googleClientId, tab, onAuthSuccess, onClose]);
 
   const handleOtpDigitChange = (index, val) => {
     const cleaned = val.replace(/\D/g, '');
@@ -66,6 +133,25 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     resetMessages();
+
+    if (tab === 'register' && registerStep === 'details') {
+      const digits = phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        setError('Enter a valid 10-digit mobile number (e.g. 9876543210).');
+        return;
+      }
+      const trimmedEmail = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(trimmedEmail)) {
+        setError('Enter a valid email address (Gmail, Yahoo, Outlook, etc.).');
+        return;
+      }
+      const domain = trimmedEmail.split('@')[1];
+      if (EMAIL_TYPOS[domain]) {
+        setError(`Wrong spelling "@${domain}" — did you mean "@${EMAIL_TYPOS[domain]}"?`);
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       if (tab === 'register') {
@@ -262,7 +348,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     <Phone size={15} color="#ff1e2d" style={{ position: 'absolute', left: 12, top: 14 }} />
                     <input
                       type="tel"
-                      placeholder="+91 98765 43210"
+                      inputMode="numeric"
+                      maxLength={14}
+                      placeholder="10-digit mobile (e.g. 9876543210)"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="input-field"
@@ -274,13 +362,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
                 <div>
                   <label className="font-display" style={{ fontSize: 11, color: '#94a3b8', display: 'block', marginBottom: 6 }}>
-                    GMAIL ADDRESS (CODE SENT HERE)
+                    EMAIL ADDRESS (GMAIL, YAHOO, OUTLOOK — CODE SENT HERE)
                   </label>
                   <div style={{ position: 'relative' }}>
                     <Mail size={15} color="#ff1e2d" style={{ position: 'absolute', left: 12, top: 14 }} />
                     <input
                       type="email"
-                      placeholder="player@gmail.com"
+                      placeholder="player@gmail.com or @yahoo.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="input-field"
@@ -545,6 +633,17 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 : 'UPDATE PASSWORD'}
               <ArrowRight size={16} />
             </button>
+
+            {googleClientId && (tab === 'register' || tab === 'login') && (
+              <div style={{ marginTop: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 12px', color: '#64748b', fontSize: 11 }}>
+                  <span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.12)' }} />
+                  <span className="font-display">OR</span>
+                  <span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.12)' }} />
+                </div>
+                <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+              </div>
+            )}
           </form>
         </motion.div>
       </motion.div>

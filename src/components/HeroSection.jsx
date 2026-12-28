@@ -40,7 +40,7 @@ const PLAYER_SLIDES = [
     id: 'prize',
     badge: 'CHAMPIONSHIP REWARDS',
     title: '₹10,000 1ST • ₹5,000 RUNNER-UP',
-    subtitle: 'Top kill-leaders across 4 matches take home ₹15,000 in cash.',
+    subtitle: '1st Winner takes ₹10,000 • Runner-Up takes ₹5,000 across 4 matches.',
     img: '/images/prize-trophy.webp',
   },
 ];
@@ -49,7 +49,7 @@ const MATCH_ROTATION = [
   { num: '01', map: 'ERANGEL', time: '02:00 PM', mode: 'TPP SQUAD • CLASSIC', focus: 'Balanced drop • Kill points race begins' },
   { num: '02', map: 'MIRAMAR', time: '03:05 PM', mode: 'TPP SQUAD • DESERT', focus: 'Long-range rotations • High-ground fights' },
   { num: '03', map: 'SANHOK', time: '04:10 PM', mode: 'TPP SQUAD • FAST ZONE', focus: 'High-kill hot drops • Rapid circle shrink' },
-  { num: '04', map: 'VIKENDI', time: '05:15 PM', mode: 'TPP SQUAD • FINALS', focus: 'Championship decider • ₹15,000 payout' },
+  { num: '04', map: 'VIKENDI', time: '05:15 PM', mode: 'TPP SQUAD • FINALS', focus: 'Championship decider • 1st ₹10K & 2nd ₹5K' },
 ];
 
 export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLive }) {
@@ -296,7 +296,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
               <span>//</span>
               <span>MOST KILLS WINS</span>
               <span>//</span>
-              <span style={{ color: '#ffffff' }}>₹15,000 PRIZE POOL</span>
+              <span style={{ color: '#ffffff' }}>1ST ₹10,000 • 2ND ₹5,000</span>
               <span>//</span>
               <span>PHONE ONLY (NO LAPTOPS)</span>
               <span>//</span>
@@ -442,7 +442,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
                         color: '#ffffff',
                       }}
                     >
-                      0{idx + 1} // {['ARENA', 'SQUADS', 'MOBILE LAN', '₹15K PRIZE'][idx]}
+                      0{idx + 1} // {['ARENA', 'SQUADS', 'MOBILE LAN', '10K & 5K PRIZE'][idx]}
                     </button>
                   ))}
                 </div>
@@ -591,11 +591,11 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
               <Trophy size={16} color="#ffb800" />
             </div>
             <div>
-              <div className="font-esports" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, color: '#ffffff' }}>
-                ₹15,000 <span style={{ color: '#ff1e2d' }}>TOTAL</span>
+              <div className="font-esports" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1, color: '#ffffff' }}>
+                1ST <span style={{ color: '#ff1e2d' }}>₹10K</span> • 2ND <span style={{ color: '#ffb800' }}>₹5K</span>
               </div>
               <div className="font-display" style={{ fontSize: 12, color: '#e2e8f0', marginTop: 8, fontWeight: 600 }}>
-                1st: <strong style={{ color: '#ffb800' }}>₹10,000</strong> &nbsp;•&nbsp; 2nd: <strong>₹5,000</strong>
+                1st Prize: <strong style={{ color: '#ffb800' }}>₹10,000</strong> &nbsp;•&nbsp; Runner-Up: <strong>₹5,000</strong>
               </div>
               <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
                 Most kills across 4 matches wins

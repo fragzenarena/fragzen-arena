@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import compression from 'compression';
 import crypto from 'crypto';
+import dns from 'dns';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -63,6 +64,63 @@ function sanitizeObject(obj) {
     clean[k] = sanitizeObject(v);
   }
   return clean;
+}
+
+// Email domain typo guard + MX verification (allows Gmail, Yahoo, Outlook, etc., blocks typos like @gnail.com)
+const EMAIL_TYPO_SUGGESTIONS = {
+  'gnail.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'gmaill.com': 'gmail.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'yaho.in': 'yahoo.in',
+  'outlok.com': 'outlook.com',
+  'outllok.com': 'outlook.com',
+  'hotnail.com': 'hotmail.com',
+  'hotmal.com': 'hotmail.com',
+  'icloud.co': 'icloud.com',
+};
+
+async function validateRealEmail(rawEmail) {
+  const email = String(rawEmail || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+    return { ok: false, error: 'Enter a valid email address (e.g. name@gmail.com or name@yahoo.com).' };
+  }
+  const domain = email.split('@')[1];
+  if (EMAIL_TYPO_SUGGESTIONS[domain]) {
+    return {
+      ok: false,
+      error: `Invalid email domain "@${domain}". Did you mean "@${EMAIL_TYPO_SUGGESTIONS[domain]}"?`,
+    };
+  }
+  try {
+    const mx = await Promise.race([
+      dns.promises.resolveMx(domain),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+    ]);
+    if (!Array.isArray(mx) || mx.length === 0) {
+      return { ok: false, error: `Email domain "@${domain}" cannot receive emails. Check spelling.` };
+    }
+  } catch (err) {
+    if (err.message !== 'timeout') {
+      return { ok: false, error: `Email domain "@${domain}" is not valid. Check spelling.` };
+    }
+  }
+  return { ok: true, email };
+}
+
+function normalizeIndianPhone(rawPhone) {
+  let digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (!/^[6-9]\d{9}$/.test(digits)) {
+    return { ok: false, error: 'Enter a valid 10-digit mobile number (e.g. 9876543210).' };
+  }
+  return { ok: true, phone: digits };
 }
 
 // Stateless OTP helpers (MongoDB + memory)
@@ -172,13 +230,21 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.get('/api/config', (_req, res) => {
+app.get('/api/config', (req, res) => {
   const store = readStore();
+  if (req.query.track === '1') {
+    const today = new Date().toISOString().slice(0, 10);
+    store.totalVisits = (store.totalVisits || 0) + 1;
+    if (!store.dailyVisits || typeof store.dailyVisits !== 'object') store.dailyVisits = {};
+    store.dailyVisits[today] = (store.dailyVisits[today] || 0) + 1;
+    writeStore(store);
+  }
   res.json({
     upiId: process.env.UPI_ID || 'fragzen.arena@upi',
     upiName: process.env.UPI_NAME || 'Fragzen Arena',
     ticketsLive: Boolean(store.ticketsLive),
     landingMode: store.landingMode || (store.ticketsLive ? 'live' : 'coming_soon'),
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   });
 });
 
@@ -222,38 +288,52 @@ app.post('/api/waitlist', authMiddleware, async (req, res) => {
   });
 });
 
-// Step 1 of Register: Send 6-digit Gmail verification code
+// Step 1 of Register: Send 6-digit Email verification code
 app.post('/api/auth/send-register-otp', async (req, res) => {
   const { name, phone, email, password } = req.body;
   if (!name || !phone || !email || !password) {
-    return res.status(400).json({ error: 'Name, mobile number, Gmail, and password are required.' });
+    return res.status(400).json({ error: 'Name, 10-digit mobile number, email, and password are required.' });
   }
-  const normalizedEmail = email.trim().toLowerCase();
-  const normalizedPhone = phone.trim();
+  if (String(password).length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  }
+  const phoneCheck = normalizeIndianPhone(phone);
+  if (!phoneCheck.ok) return res.status(400).json({ error: phoneCheck.error });
+
+  const emailCheck = await validateRealEmail(email);
+  if (!emailCheck.ok) return res.status(400).json({ error: emailCheck.error });
+
+  const normalizedEmail = emailCheck.email;
+  const normalizedPhone = phoneCheck.phone;
   const store = readStore();
   if (store.users.some((u) => u.email === normalizedEmail || (u.phone && u.phone === normalizedPhone))) {
-    return res.status(409).json({ error: 'An account with this Gmail or mobile number already exists.' });
+    return res.status(409).json({ error: 'An account with this email or mobile number already exists.' });
   }
   const code = await createOtp(normalizedEmail, 'register');
   const mail = await sendOtpEmail({ to: normalizedEmail, code, purpose: 'register' });
   if (!mail.sent) {
     return res.status(500).json({
-      error: `Could not send verification code to Gmail.${mail.note ? ` (${mail.note})` : ' Check SMTP settings.'}`,
+      error: `Could not send verification code.${mail.note ? ` (${mail.note})` : ' Check email settings.'}`,
     });
   }
   res.json({ ok: true, message: `6-digit verification code sent to ${normalizedEmail}` });
 });
 
-// Step 2 of Register: Verify Gmail code & create account
+// Step 2 of Register: Verify Email code & create account
 app.post('/api/auth/signup', async (req, res) => {
   const { name, phone, email, password, otp } = req.body;
   if (!name || !phone || !email || !password || !otp) {
-    return res.status(400).json({ error: 'All fields and the 6-digit Gmail code are required.' });
+    return res.status(400).json({ error: 'All fields and the 6-digit verification code are required.' });
   }
-  const normalizedEmail = email.trim().toLowerCase();
-  const normalizedPhone = phone.trim();
+  const phoneCheck = normalizeIndianPhone(phone);
+  if (!phoneCheck.ok) return res.status(400).json({ error: phoneCheck.error });
+  const emailCheck = await validateRealEmail(email);
+  if (!emailCheck.ok) return res.status(400).json({ error: emailCheck.error });
+
+  const normalizedEmail = emailCheck.email;
+  const normalizedPhone = phoneCheck.phone;
   if (!(await verifyOtp(normalizedEmail, 'register', otp))) {
-    return res.status(400).json({ error: 'Invalid or expired Gmail verification code.' });
+    return res.status(400).json({ error: 'Invalid or expired verification code.' });
   }
   const store = readStore();
   if (store.users.some((u) => u.email === normalizedEmail || (u.phone && u.phone === normalizedPhone))) {
@@ -350,16 +430,86 @@ app.post('/api/auth/reset-password', async (req, res) => {
   res.json({ ok: true, message: 'Password updated! You can now log in.' });
 });
 
-// Login (supports Gmail or Mobile Number)
+// Google OAuth Sign-In (verifies Google ID token when GOOGLE_CLIENT_ID is configured)
+app.post('/api/auth/google', async (req, res) => {
+  const { credential } = req.body;
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  if (!googleClientId) {
+    return res.status(503).json({ error: 'Google Sign-In is not configured on the server yet.' });
+  }
+  if (!credential) {
+    return res.status(400).json({ error: 'Missing Google credential.' });
+  }
+  try {
+    const infoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
+      signal: AbortSignal.timeout(6000),
+    });
+    const payload = await infoRes.json();
+    if (!infoRes.ok || payload.aud !== googleClientId || payload.email_verified !== 'true') {
+      return res.status(401).json({ error: 'Google token verification failed.' });
+    }
+    const normalizedEmail = String(payload.email || '').trim().toLowerCase();
+    const store = readStore();
+    let user = store.users.find((u) => u.email === normalizedEmail);
+    let waitlisted = false;
+    if (!user) {
+      user = {
+        id: `usr_${Date.now()}`,
+        name: payload.name || normalizedEmail.split('@')[0],
+        phone: '',
+        email: normalizedEmail,
+        provider: 'google',
+        gmailVerified: true,
+        passwordHash: null,
+        createdAt: new Date().toISOString(),
+      };
+      store.users.push(user);
+    }
+    if (!store.ticketsLive) {
+      if (!Array.isArray(store.waitlist)) store.waitlist = [];
+      if (!store.waitlist.some((w) => w.email === normalizedEmail)) {
+        store.waitlist.unshift({
+          id: `wl_${Date.now()}`,
+          name: user.name,
+          phone: user.phone || '',
+          email: normalizedEmail,
+          createdAt: new Date().toISOString(),
+        });
+        waitlisted = true;
+      }
+    }
+    writeStore(store);
+    const token = signToken(user);
+    setAuthCookie(res, 'fxa_session', token, 7 * 24 * 60 * 60 * 1000);
+    return res.json({
+      token,
+      waitlisted,
+      user: {
+        id: user.id,
+        name: user.name,
+        phone: user.phone || '',
+        email: user.email,
+        provider: user.provider,
+        gmailVerified: true,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ error: `Google sign-in error: ${err.message}` });
+  }
+});
+
+// Login (supports Email or 10-digit Mobile Number)
 app.post('/api/auth/signin', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
-    return res.status(400).json({ error: 'Gmail/Mobile and password are required.' });
+    return res.status(400).json({ error: 'Email/Mobile and password are required.' });
   }
-  const identifier = email.trim().toLowerCase();
+  const rawId = email.trim().toLowerCase();
+  const phoneDigits = rawId.replace(/\D/g, '');
+  const cleanPhone = phoneDigits.length === 12 && phoneDigits.startsWith('91') ? phoneDigits.slice(2) : phoneDigits;
   const store = readStore();
   const user = store.users.find(
-    (u) => u.email === identifier || (u.phone && u.phone.toLowerCase() === identifier)
+    (u) => u.email === rawId || (u.phone && (u.phone === rawId || (cleanPhone.length === 10 && u.phone === cleanPhone)))
   );
   if (!user || !user.passwordHash) {
     return res.status(401).json({ error: 'Invalid credentials.' });
@@ -698,6 +848,8 @@ app.get('/api/admin/overview', adminMiddleware, (req, res) => {
       unconvertedCount: unconvertedLeads.length,
       conversionRate,
       waitlistCount: (store.waitlist || []).length,
+      totalVisits: store.totalVisits || 0,
+      todayVisits: store.dailyVisits?.[new Date().toISOString().slice(0, 10)] || 0,
       ticketsLive: Boolean(store.ticketsLive),
       landingMode: store.landingMode || (store.ticketsLive ? 'live' : 'coming_soon'),
       dailyVelocity: Object.values(dailyMap).sort((a, b) => a.date.localeCompare(b.date)),
