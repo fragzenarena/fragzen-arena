@@ -81,36 +81,63 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
       <div
         style={{
           position: 'relative',
-          minHeight: '92vh',
-          display: 'flex',
+          minHeight: isMobile ? 'auto' : '92vh',
+          display: isMobile ? 'block' : 'flex',
           alignItems: 'center',
           overflow: 'hidden',
           borderBottom: '1px solid rgba(255, 30, 45, 0.45)',
+          background: '#050507',
         }}
       >
-        <motion.div
-          animate={isMobile ? undefined : { scale: [1, 1.05, 1] }}
-          transition={isMobile ? undefined : { repeat: Infinity, duration: 14, ease: 'easeInOut' }}
-          className="hero-bg-image"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: 'url(/images/character-lobby.webp)',
-            zIndex: 0,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: isMobile
-              ? 'linear-gradient(180deg, rgba(5,5,8,0.08) 0%, rgba(5,5,8,0.22) 34%, rgba(5,5,8,0.88) 58%, rgba(5,5,8,0.98) 100%)'
-              : 'linear-gradient(90deg, rgba(5,5,8,0.92) 0%, rgba(5,5,8,0.68) 46%, rgba(5,5,8,0.18) 100%), linear-gradient(180deg, rgba(5,5,8,0.15) 0%, rgba(5,5,8,0.88) 100%)',
-            zIndex: 1,
-          }}
-        />
+        {isMobile ? (
+          <div style={{ position: 'relative', width: '100%', paddingTop: 68 }}>
+            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden' }}>
+              <img
+                src="/images/character-lobby.webp"
+                alt="Fragzen Arena Hero"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center 15%',
+                  display: 'block',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(5,5,8,0.12) 0%, rgba(5,5,8,0.2) 55%, #050507 100%)',
+                }}
+              />
+            </div>
+          </div>
+        ) : (
+          <>
+            <motion.div
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ repeat: Infinity, duration: 14, ease: 'easeInOut' }}
+              className="hero-bg-image"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: 'url(/images/character-lobby.webp)',
+                zIndex: 0,
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(90deg, rgba(5,5,8,0.92) 0%, rgba(5,5,8,0.68) 46%, rgba(5,5,8,0.18) 100%), linear-gradient(180deg, rgba(5,5,8,0.15) 0%, rgba(5,5,8,0.88) 100%)',
+                zIndex: 1,
+              }}
+            />
+          </>
+        )}
 
-        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: isMobile ? 250 : 108, paddingBottom: 56 }}>
+        <div className="container-xl" style={{ position: 'relative', zIndex: 2, paddingTop: isMobile ? 8 : 108, paddingBottom: isMobile ? 36 : 56 }}>
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}

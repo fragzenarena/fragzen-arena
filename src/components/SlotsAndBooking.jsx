@@ -152,25 +152,39 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
-        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 'clamp(140px, 22vw, 180px)',
-          paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.webp)',
+          paddingTop: 40,
+          paddingBottom: 72,
+          background: '#050507',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
-            zIndex: 0,
-          }}
-        />
         <div className="container-xl" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', padding: 30, textAlign: 'center' }}>
+          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', overflow: 'hidden', textAlign: 'center' }}>
+            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden' }}>
+              <img
+                src="/images/character-duo.webp"
+                alt="Fragzen Arena Squad"
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center 18%',
+                  display: 'block',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, transparent 45%, rgba(12, 7, 9, 0.96) 100%)',
+                }}
+              />
+            </div>
+            <div style={{ padding: '16px 24px 28px' }}>
             <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ff1e2d', letterSpacing: '0.16em' }}>
               PRE-LAUNCH WAITLIST • 25 SQUAD SLOTS
             </div>
@@ -246,6 +260,7 @@ export default function SlotsAndBooking({
                 </button>
               </>
             )}
+            </div>
           </div>
         </div>
       </section>
@@ -310,25 +325,39 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
-        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 'clamp(140px, 22vw, 180px)',
-          paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.webp)',
+          paddingTop: 40,
+          paddingBottom: 72,
+          background: '#050507',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
-            zIndex: 0,
-          }}
-        />
         <div className="container-xl" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', padding: 30, textAlign: 'center' }}>
+          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', overflow: 'hidden', textAlign: 'center' }}>
+            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden' }}>
+              <img
+                src="/images/character-duo.webp"
+                alt="Fragzen Arena Squad"
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center 18%',
+                  display: 'block',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, transparent 45%, rgba(12, 7, 9, 0.96) 100%)',
+                }}
+              />
+            </div>
+            <div style={{ padding: '16px 24px 28px' }}>
             <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ff1e2d', letterSpacing: '0.16em' }}>
               PRE-LAUNCH WAITLIST • 25 SQUAD SLOTS
             </div>
@@ -404,6 +433,7 @@ export default function SlotsAndBooking({
                 </button>
               </>
             )}
+            </div>
           </div>
         </div>
       </section>
@@ -532,25 +562,39 @@ export default function SlotsAndBooking({
   if (!isLive) {
     return (
       <section
-        className="arena-bg-section"
         style={{
           position: 'relative',
           zIndex: 2,
-          paddingTop: 'clamp(140px, 22vw, 180px)',
-          paddingBottom: 80,
-          backgroundImage: 'url(/images/character-duo.webp)',
+          paddingTop: 40,
+          paddingBottom: 72,
+          background: '#050507',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,5,7,0.12) 0%, rgba(5,5,7,0.68) 45%, rgba(5,5,7,0.94) 100%)',
-            zIndex: 0,
-          }}
-        />
         <div className="container-xl" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', padding: 30, textAlign: 'center' }}>
+          <div className="armor-plate-gold" style={{ maxWidth: 620, margin: '0 auto', overflow: 'hidden', textAlign: 'center' }}>
+            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden' }}>
+              <img
+                src="/images/character-duo.webp"
+                alt="Fragzen Arena Squad"
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center 18%',
+                  display: 'block',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, transparent 45%, rgba(12, 7, 9, 0.96) 100%)',
+                }}
+              />
+            </div>
+            <div style={{ padding: '16px 24px 28px' }}>
             <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ff1e2d', letterSpacing: '0.16em' }}>
               PRE-LAUNCH WAITLIST • 25 SQUAD SLOTS
             </div>
@@ -626,6 +670,7 @@ export default function SlotsAndBooking({
                 </button>
               </>
             )}
+            </div>
           </div>
         </div>
       </section>
