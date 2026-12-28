@@ -326,24 +326,15 @@ export default function App() {
           padding: '24px 0',
         }}
       >
-        <div
-          className="container-xl"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 16,
-          }}
-        >
+        <div className="container-xl footer-bar">
           {/* Compact Brand */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div
               style={{
                 background: '#000000',
-                borderRadius: 8,
-                width: 40,
-                height: 40,
+                borderRadius: 6,
+                width: 38,
+                height: 38,
                 overflow: 'hidden',
                 border: '1px solid rgba(255, 30, 45, 0.65)',
                 display: 'flex',
@@ -363,8 +354,8 @@ export default function App() {
                 }}
               />
             </div>
-            <div>
-              <div className="font-hero" style={{ fontSize: 15, color: '#ffffff', lineHeight: 1.1 }}>
+            <div style={{ textAlign: 'left' }}>
+              <div className="font-hero" style={{ fontSize: 14, color: '#ffffff', lineHeight: 1.1 }}>
                 FRAG<span style={{ color: '#ff1e2d' }}>Z</span>EN ARENA
               </div>
               <div style={{ fontSize: 9, color: '#94a3b8', letterSpacing: '0.14em' }}>
@@ -374,7 +365,7 @@ export default function App() {
           </div>
 
           {/* Compact Links */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', fontSize: 12 }}>
+          <div className="footer-links" style={{ fontSize: 12 }}>
             <button
               onClick={() => {
                 setActiveView('home');
@@ -402,9 +393,9 @@ export default function App() {
           </div>
 
           {/* Copyright & Powered By */}
-          <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div className="footer-meta">
             <span>© 2026 Fragzen Arena. All Rights Reserved.</span>
-            <span>•</span>
+            <span className="footer-dot">•</span>
             <span>
               Powered by <strong style={{ color: '#e2e8f0' }}>Maadrip</strong>
             </span>
