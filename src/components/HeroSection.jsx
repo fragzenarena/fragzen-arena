@@ -150,18 +150,21 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 8,
-                padding: '6px 14px',
-                borderRadius: 999,
-                background: 'rgba(255, 46, 67, 0.16)',
-                border: '1px solid rgba(255, 46, 67, 0.45)',
-                color: '#ffb800',
-                fontSize: 12,
+                padding: '6px 12px',
+                borderRadius: 2,
+                background: 'rgba(255, 30, 45, 0.14)',
+                borderLeft: '3px solid #ff1e2d',
+                borderTop: '1px solid rgba(255, 30, 45, 0.35)',
+                borderRight: '1px solid rgba(255, 30, 45, 0.35)',
+                borderBottom: '1px solid rgba(255, 30, 45, 0.35)',
+                color: '#f8fafc',
+                fontSize: 11,
                 fontWeight: 700,
-                letterSpacing: '0.1em',
-                marginBottom: 18,
+                letterSpacing: '0.14em',
+                marginBottom: 16,
               }}
             >
-              <Flame size={14} color="#ff1e2d" /> {ticketsLive ? 'PLAY • COMPETE • CONQUER' : 'COMING SOON • BENGALURU'}
+              <Flame size={13} color="#ff1e2d" /> {ticketsLive ? 'LIVE TOURNAMENT • BENGALURU' : 'EDITION 01 • BENGALURU'}
             </div>
 
             <motion.h1
@@ -207,52 +210,92 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+            {/* Sharp Architectural Broadcast Telemetry Strip */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+                background: 'rgba(9, 10, 15, 0.92)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderTop: '2px solid #ff1e2d',
+              }}
+            >
               {[
-                { label: '1ST PRIZE', val: '₹10,000', color: '#ff1e2d' },
-                { label: 'RUNNER-UP', val: '₹5,000', color: '#e2e8f0' },
-                { label: 'FORMAT', val: '4 MATCHES', color: '#ffffff' },
-                { label: 'SLOTS', val: `${totalRemaining}/25`, color: '#ff1e2d' },
-              ].map((stat) =>
-                stat.label === 'FORMAT' ? (
+                { idx: '01', label: '1ST PRIZE', val: '₹10,000', color: '#ff1e2d' },
+                { idx: '02', label: 'RUNNER-UP', val: '₹5,000', color: '#e2e8f0' },
+                { idx: '03', label: 'FORMAT', val: '4 MATCHES', color: '#ffffff' },
+                { idx: '04', label: 'SLOTS LEFT', val: `${totalRemaining}/25`, color: '#ff1e2d' },
+              ].map((stat, i) => {
+                const cellStyle = {
+                  padding: '12px 14px',
+                  textAlign: 'left',
+                  background: 'transparent',
+                  border: 'none',
+                  borderRight: (isMobile ? i % 2 === 0 : i < 3) ? '1px solid rgba(255,255,255,0.1)' : 'none',
+                  borderBottom: isMobile && i < 2 ? '1px solid rgba(255,255,255,0.1)' : 'none',
+                };
+                return stat.label === 'FORMAT' ? (
                   <button
                     key={stat.label}
                     type="button"
                     onClick={() => handleSecretStatTap(stat.label)}
-                    className="armor-plate"
                     style={{
-                      padding: '12px 14px',
-                      textAlign: 'left',
+                      ...cellStyle,
                       userSelect: 'none',
                       WebkitUserSelect: 'none',
                       touchAction: 'manipulation',
                       cursor: 'default',
                     }}
                   >
-                    <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>
-                      {stat.label}
+                    <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, letterSpacing: '0.12em' }}>
+                      <span style={{ color: '#ff1e2d' }}>{stat.idx}</span> // {stat.label}
                     </div>
-                    <div className="font-display" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2, color: stat.color, marginTop: 2 }}>
+                    <div className="font-esports" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.05, color: stat.color, marginTop: 4 }}>
                       {stat.val}
                     </div>
                   </button>
                 ) : (
-                  <div
-                    key={stat.label}
-                    className="armor-plate"
-                    style={{ padding: '12px 14px' }}
-                  >
-                    <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>
-                      {stat.label}
+                  <div key={stat.label} style={cellStyle}>
+                    <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, letterSpacing: '0.12em' }}>
+                      <span style={{ color: '#ff1e2d' }}>{stat.idx}</span> // {stat.label}
                     </div>
-                    <div className="font-display" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2, color: stat.color, marginTop: 2 }}>
+                    <div className="font-esports" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.05, color: stat.color, marginTop: 4 }}>
                       {stat.val}
                     </div>
                   </div>
-                )
-              )}
+                );
+              })}
             </div>
           </motion.div>
+        </div>
+      </div>
+
+      {/* Live Esports Broadcast Ticker Strip */}
+      <div
+        style={{
+          background: '#08090d',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+          overflow: 'hidden',
+          padding: '10px 0',
+        }}
+      >
+        <div className="esports-ticker-track font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', color: '#cbd5e1' }}>
+          {[0, 1].map((dup) => (
+            <div key={dup} style={{ display: 'flex', alignItems: 'center', gap: 28, paddingRight: 28 }}>
+              <span><strong style={{ color: '#ff1e2d' }}>●</strong> EDITION 01 BENGALURU</span>
+              <span>//</span>
+              <span>4 MAPS: ERANGEL • MIRAMAR • SANHOK • VIKENDI</span>
+              <span>//</span>
+              <span>MOST KILLS WINS</span>
+              <span>//</span>
+              <span style={{ color: '#ffffff' }}>₹15,000 PRIZE POOL</span>
+              <span>//</span>
+              <span>PHONE ONLY (NO LAPTOPS)</span>
+              <span>//</span>
+              <span>25 SQUAD SLOTS</span>
+              <span>//</span>
+            </div>
+          ))}
         </div>
       </div>
 
