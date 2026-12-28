@@ -380,8 +380,7 @@ export default function App() {
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
-                  transform: 'scale(1.25)',
+                  objectFit: 'contain',
                 }}
               />
             </div>
