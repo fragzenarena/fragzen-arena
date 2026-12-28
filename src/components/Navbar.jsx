@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Mail, Shield, Menu, X } from 'lucide-react';
 
 export default function Navbar({ user, activeView, setActiveView, onOpenAuth, onLogout, ticketsLive }) {
   const [mobileOpen, setMobileOpen] = useState(false);
