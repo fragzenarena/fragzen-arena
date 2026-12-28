@@ -1246,7 +1246,7 @@ if (fs.existsSync(distPath)) {
       maxAge: '7d',
       etag: true,
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('index.html')) {
+        if (filePath.endsWith('index.html') || filePath.includes(`${path.sep}images${path.sep}`)) {
           res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         }
       },

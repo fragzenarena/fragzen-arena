@@ -375,7 +375,7 @@ export default function App() {
               }}
             >
               <img
-                src="/images/fz-emblem.webp"
+                src="/images/fz-emblem.webp?v=2"
                 alt="Fragzen Arena"
                 style={{
                   width: '100%',

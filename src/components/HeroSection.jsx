@@ -20,7 +20,7 @@ const PLAYER_SLIDES = [
     badge: 'OFFICIAL ARENA',
     title: 'PLAY • COMPETE • CONQUER',
     subtitle: '25 Squad Slots • 4 Intense Matches • Most Kills Wins',
-    img: '/images/fz-emblem.webp',
+    img: '/images/fz-emblem.webp?v=2',
   },
   {
     id: 'duo',

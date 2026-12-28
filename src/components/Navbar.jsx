@@ -64,7 +64,7 @@ export default function Navbar({ user, activeView, setActiveView, onOpenAuth, on
           style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flexShrink: 0 }}
         >
           <img
-            src="/images/fz-emblem.webp"
+            src="/images/fz-emblem.webp?v=2"
             alt="Fragzen Arena Logo"
             style={{
               width: 44,
