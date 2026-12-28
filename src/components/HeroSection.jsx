@@ -362,24 +362,25 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
                       onClick={() => setActiveSlide(idx)}
                       className="font-display"
                       style={{
-                        padding: '8px 14px',
-                        fontSize: 12,
+                        padding: '8px 12px',
+                        fontSize: 10,
                         fontWeight: 700,
-                        borderRadius: 8,
+                        letterSpacing: '0.1em',
+                        borderRadius: 2,
                         cursor: 'pointer',
                         border: activeSlide === idx ? '1px solid #ff1e2d' : '1px solid rgba(255,255,255,0.2)',
-                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.75)',
+                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.85)',
                         color: '#ffffff',
                       }}
                     >
-                      0{idx + 1}
+                      0{idx + 1} • {['ARENA', 'SQUADS', 'MOBILE', 'PRIZE'][idx]}
                     </button>
                   ))}
                 </div>
               </div>
             </div>
           ) : (
-            <div style={{ position: 'relative', width: '100%', height: 'clamp(340px, 44vw, 520px)', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', borderRadius: 16 }}>
+            <div style={{ position: 'relative', width: '100%', height: 'clamp(340px, 44vw, 520px)', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', borderRadius: 2 }}>
               <motion.img
                 key={PLAYER_SLIDES[activeSlide].id}
                 src={PLAYER_SLIDES[activeSlide].img}
@@ -430,17 +431,18 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
                       onClick={() => setActiveSlide(idx)}
                       className="font-display"
                       style={{
-                        padding: '8px 14px',
-                        fontSize: 12,
+                        padding: '9px 16px',
+                        fontSize: 11,
                         fontWeight: 700,
-                        borderRadius: 8,
+                        letterSpacing: '0.12em',
+                        borderRadius: 2,
                         cursor: 'pointer',
                         border: activeSlide === idx ? '1px solid #ff1e2d' : '1px solid rgba(255,255,255,0.2)',
-                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.75)',
+                        background: activeSlide === idx ? '#ff1e2d' : 'rgba(5,5,7,0.85)',
                         color: '#ffffff',
                       }}
                     >
-                      0{idx + 1}
+                      0{idx + 1} // {['ARENA', 'SQUADS', 'MOBILE LAN', '₹15K PRIZE'][idx]}
                     </button>
                   ))}
                 </div>
@@ -683,6 +685,40 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
             </div>
           </div>
         </motion.div>
+
+        {/* Pro Tournament Rules Strip */}
+        <div
+          style={{
+            marginTop: 18,
+            display: 'grid',
+            gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            background: 'rgba(8, 9, 13, 0.92)',
+          }}
+        >
+          {[
+            { tag: 'RULE 01', text: '4 Players Per Squad' },
+            { tag: 'RULE 02', text: 'No Emulators / Tablets' },
+            { tag: 'RULE 03', text: 'Check-In 20m Early' },
+            { tag: 'INCLUDED', text: 'Complimentary Squad Meal' },
+          ].map((r, i) => (
+            <div
+              key={r.tag}
+              style={{
+                padding: '12px 16px',
+                borderRight: (isMobile ? i % 2 === 0 : i < 3) ? '1px solid rgba(255,255,255,0.08)' : 'none',
+                borderBottom: isMobile && i < 2 ? '1px solid rgba(255,255,255,0.08)' : 'none',
+              }}
+            >
+              <div className="font-display" style={{ fontSize: 10, fontWeight: 700, color: '#ff1e2d', letterSpacing: '0.14em' }}>
+                {r.tag}
+              </div>
+              <div className="font-display" style={{ fontSize: 12, fontWeight: 600, color: '#e2e8f0', marginTop: 2 }}>
+                {r.text}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

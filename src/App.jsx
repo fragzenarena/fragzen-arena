@@ -322,8 +322,8 @@ export default function App() {
           position: 'relative',
           zIndex: 2,
           background: '#040406',
-          borderTop: '1px solid rgba(255, 30, 45, 0.45)',
-          padding: '22px 0',
+          borderTop: '2px solid #ff1e2d',
+          padding: '24px 0',
         }}
       >
         <div
