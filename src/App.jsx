@@ -223,19 +223,22 @@ export default function App() {
                     else setActiveView('dashboard');
                   } else {
                     setActiveView('booking');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }
                 }}
                 onSecretAdmin={openSecretAdmin}
               />
-              <SlotsAndBooking
-                slots={slots}
-                menu={menu}
-                user={user}
-                token={token}
-                ticketsLive={ticketsLive}
-                onRequireAuth={() => setAuthModalOpen(true)}
-                onBookingSuccess={handleBookingSuccess}
-              />
+              {!ticketsLive && (
+                <SlotsAndBooking
+                  slots={slots}
+                  menu={menu}
+                  user={user}
+                  token={token}
+                  ticketsLive={ticketsLive}
+                  onRequireAuth={() => setAuthModalOpen(true)}
+                  onBookingSuccess={handleBookingSuccess}
+                />
+              )}
             </motion.div>
           )}
 
