@@ -45,9 +45,17 @@ const PLAYER_SLIDES = [
   },
 ];
 
+const MATCH_ROTATION = [
+  { num: '01', map: 'ERANGEL', time: '02:00 PM', mode: 'TPP SQUAD • CLASSIC', focus: 'Balanced drop • Kill points race begins' },
+  { num: '02', map: 'MIRAMAR', time: '03:05 PM', mode: 'TPP SQUAD • DESERT', focus: 'Long-range rotations • High-ground fights' },
+  { num: '03', map: 'SANHOK', time: '04:10 PM', mode: 'TPP SQUAD • FAST ZONE', focus: 'High-kill hot drops • Rapid circle shrink' },
+  { num: '04', map: 'VIKENDI', time: '05:15 PM', mode: 'TPP SQUAD • FINALS', focus: 'Championship decider • ₹15,000 payout' },
+];
+
 export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLive }) {
   const stageRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [selectedMatch, setSelectedMatch] = useState(0);
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 900;
   const secretTapRef = useRef({ count: 0, timer: null });
 
@@ -440,6 +448,112 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
             </div>
           )}
         </motion.div>
+      </div>
+
+      {/* 4-Match Championship Map Rotation & Live Capacity Meter */}
+      <div className="container-xl" style={{ paddingTop: 28 }}>
+        <div
+          style={{
+            background: 'linear-gradient(165deg, rgba(12, 13, 19, 0.96), rgba(5, 5, 8, 0.99))',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            borderTop: '2px solid rgba(255, 30, 45, 0.75)',
+          }}
+        >
+          <div
+            style={{
+              padding: '14px 20px',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
+            <div className="font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', color: '#e2e8f0' }}>
+              <span style={{ color: '#ff1e2d' }}>MATCH ROTATION</span> // 4-MAP MOST KILLS FORMAT
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: '0.1em' }}>
+                CAPACITY: <strong style={{ color: '#ffffff' }}>{25 - totalRemaining}/25</strong> BOOKED
+              </span>
+              <div style={{ display: 'flex', gap: 2 }}>
+                {Array.from({ length: 10 }, (_, idx) => {
+                  const filled = idx < Math.round(((25 - totalRemaining) / 25) * 10);
+                  return (
+                    <span
+                      key={idx}
+                      style={{
+                        width: 8,
+                        height: 10,
+                        background: filled ? '#ff1e2d' : 'rgba(255, 255, 255, 0.12)',
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
+            }}
+          >
+            {MATCH_ROTATION.map((m, idx) => {
+              const isSelected = selectedMatch === idx;
+              return (
+                <button
+                  key={m.num}
+                  type="button"
+                  onClick={() => setSelectedMatch(idx)}
+                  style={{
+                    textAlign: 'left',
+                    padding: '16px 18px',
+                    cursor: 'pointer',
+                    background: isSelected ? 'rgba(255, 30, 45, 0.1)' : 'transparent',
+                    border: 'none',
+                    borderRight: (isMobile ? idx % 2 === 0 : idx < 3) ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
+                    borderBottom: isMobile && idx < 2 ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
+                    borderTop: isSelected ? '2px solid #ff1e2d' : '2px solid transparent',
+                    transition: 'background 0.18s ease',
+                  }}
+                >
+                  <div className="font-display" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', color: isSelected ? '#ff1e2d' : '#64748b' }}>
+                    MATCH {m.num} • {m.time}
+                  </div>
+                  <div className="font-esports" style={{ fontSize: 28, fontWeight: 800, color: '#ffffff', lineHeight: 1.05, marginTop: 4 }}>
+                    {m.map}
+                  </div>
+                  <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', marginTop: 4, letterSpacing: '0.06em' }}>
+                    {m.mode}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            style={{
+              padding: '10px 20px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'rgba(255, 255, 255, 0.02)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
+          >
+            <span className="font-display" style={{ fontSize: 11, color: '#cbd5e1' }}>
+              <strong style={{ color: '#ff1e2d' }}>BRIEFING:</strong> {MATCH_ROTATION[selectedMatch].focus}
+            </span>
+            <span className="font-display" style={{ fontSize: 10, color: '#94a3b8', letterSpacing: '0.1em' }}>
+              1 KILL = 1 POINT • HIGHEST TOTAL KILLS WINS
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Unified Pro Esports Tournament Briefing Bar */}
