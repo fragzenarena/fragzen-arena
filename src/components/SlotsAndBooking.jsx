@@ -178,6 +178,34 @@ export default function SlotsAndBooking({
 
   const isLive = Boolean(ticketsLive && upiConfig.ticketsLive);
 
+  if (isLive && (!user || !token)) {
+    return (
+      <section style={{ position: 'relative', zIndex: 2, paddingTop: 110, paddingBottom: 84, background: '#050507', minHeight: '80vh' }}>
+        <div className="container-xl">
+          <div className="armor-plate-gold" style={{ maxWidth: 540, margin: '0 auto', padding: '32px 24px', textAlign: 'center' }}>
+            <div className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#ff1e2d', letterSpacing: '0.16em' }}>
+              STEP 00 // PLAYER ACCOUNT REQUIRED
+            </div>
+            <h2 className="font-hero" style={{ fontSize: 'clamp(24px, 4vw, 34px)', marginTop: 8, marginBottom: 10 }}>
+              LOGIN OR REGISTER FIRST
+            </h2>
+            <p style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.6, marginBottom: 22 }}>
+              Create or log into your Fragzen Arena account first so your squad pass and receipt can be linked to your email &amp; mobile number.
+            </p>
+            <button
+              type="button"
+              onClick={onRequireAuth}
+              className="btn-primary font-display"
+              style={{ padding: '14px 28px', fontSize: 13, letterSpacing: '0.08em' }}
+            >
+              LOGIN / REGISTER TO BOOK SLOT
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (!isLive) {
     return (
       <section style={{ position: 'relative', zIndex: 2, paddingTop: 40, paddingBottom: 72, background: '#050507' }}>

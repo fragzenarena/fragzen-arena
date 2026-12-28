@@ -37,6 +37,7 @@ export default function App() {
   const [bookings, setBookings] = useState([]);
   const [printedTicket, setPrintedTicket] = useState(null);
   const [toast, setToast] = useState('');
+  const [pendingBookingAfterAuth, setPendingBookingAfterAuth] = useState(false);
   const trackedRef = React.useRef(false);
 
   const showToast = (msg) => {
@@ -146,6 +147,11 @@ export default function App() {
     localStorage.setItem('fxa_user', JSON.stringify(nextUser));
     localStorage.setItem('fxa_token', nextToken);
     showToast(`Signed in as ${nextUser.email}`);
+    if (pendingBookingAfterAuth && ticketsLive) {
+      setPendingBookingAfterAuth(false);
+      setActiveView('booking');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleLogout = () => {
@@ -198,7 +204,14 @@ export default function App() {
       <Navbar
         user={user}
         activeView={activeView}
-        setActiveView={setActiveView}
+        setActiveView={(id) => {
+          if (id === 'booking' && !user) {
+            setPendingBookingAfterAuth(true);
+            setAuthModalOpen(true);
+            return;
+          }
+          setActiveView(id);
+        }}
         onOpenAuth={() => setAuthModalOpen(true)}
         onLogout={handleLogout}
         ticketsLive={ticketsLive}
@@ -218,9 +231,13 @@ export default function App() {
                 slots={slots}
                 ticketsLive={ticketsLive}
                 onBookNow={() => {
+                  if (!user) {
+                    if (ticketsLive) setPendingBookingAfterAuth(true);
+                    setAuthModalOpen(true);
+                    return;
+                  }
                   if (!ticketsLive) {
-                    if (!user) setAuthModalOpen(true);
-                    else setActiveView('dashboard');
+                    setActiveView('dashboard');
                   } else {
                     setActiveView('booking');
                     window.scrollTo({ top: 0, behavior: 'smooth' });

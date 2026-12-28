@@ -46,10 +46,11 @@ const PLAYER_SLIDES = [
 ];
 
 const MATCH_ROTATION = [
-  { num: '01', map: 'ERANGEL', time: '02:00 PM', mode: 'TPP SQUAD • CLASSIC', focus: 'Balanced drop • Kill points race begins' },
-  { num: '02', map: 'MIRAMAR', time: '03:05 PM', mode: 'TPP SQUAD • DESERT', focus: 'Long-range rotations • High-ground fights' },
-  { num: '03', map: 'SANHOK', time: '04:10 PM', mode: 'TPP SQUAD • FAST ZONE', focus: 'High-kill hot drops • Rapid circle shrink' },
-  { num: '04', map: 'VIKENDI', time: '05:15 PM', mode: 'TPP SQUAD • FINALS', focus: 'Championship decider • 1st ₹10K & 2nd ₹5K' },
+  { num: '01', map: 'ERANGEL', time: '02:00 PM', mode: 'CLASSIC • QUALIFIER 1', focus: '4-Match Kill Race begins — every elimination counts toward Top 4.' },
+  { num: '02', map: 'MIRAMAR', time: '03:05 PM', mode: 'DESERT • QUALIFIER 2', focus: 'Long-range rotations & high-kill fights across Miramar.' },
+  { num: '03', map: 'SANHOK', time: '04:10 PM', mode: 'FAST ZONE • QUALIFIER 3', focus: 'Fast-paced hot drops to climb the Top 4 Kill Leaderboard.' },
+  { num: '04', map: 'VIKENDI', time: '05:15 PM', mode: 'FINAL QUALIFIER 4', focus: 'Top 4 highest-kill squads after Match 4 qualify for TDM Playoffs!' },
+  { num: '05', map: 'TDM FINALS', time: '06:20 PM', mode: 'TOP 4 → TOP 2 SHOWDOWN', focus: 'Top 4 play TDM knockouts — Final 2 battle in TDM for 1st (₹10K) & 2nd (₹5K)!' },
 ];
 
 export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLive }) {
@@ -292,9 +293,9 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
             <div key={dup} style={{ display: 'flex', alignItems: 'center', gap: 28, paddingRight: 28 }}>
               <span><strong style={{ color: '#ff1e2d' }}>●</strong> EDITION 01 BENGALURU</span>
               <span>//</span>
-              <span>4 MAPS: ERANGEL • MIRAMAR • SANHOK • VIKENDI</span>
+              <span>4 MAPS: ERANGEL • MIRAMAR • SANHOK • VIKENDI + TDM FINALS</span>
               <span>//</span>
-              <span>MOST KILLS WINS</span>
+              <span>MOST KILLS TOP 4 → TDM FOR 1ST &amp; 2ND</span>
               <span>//</span>
               <span style={{ color: '#ffffff' }}>1ST ₹10,000 • 2ND ₹5,000</span>
               <span>//</span>
@@ -473,7 +474,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
             }}
           >
             <div className="font-display" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', color: '#e2e8f0' }}>
-              <span style={{ color: '#ff1e2d' }}>MATCH ROTATION</span> // 4-MAP MOST KILLS FORMAT
+              <span style={{ color: '#ff1e2d' }}>TOURNAMENT FORMAT</span> // 4 MAPS (MOST KILLS → TOP 4) + TDM FINALS
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span className="font-display" style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: '0.1em' }}>
@@ -500,35 +501,37 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
+              gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(5, 1fr)',
             }}
           >
             {MATCH_ROTATION.map((m, idx) => {
               const isSelected = selectedMatch === idx;
+              const isTdm = m.num === '05';
               return (
                 <button
                   key={m.num}
                   type="button"
                   onClick={() => setSelectedMatch(idx)}
                   style={{
+                    gridColumn: isMobile && isTdm ? '1 / -1' : undefined,
                     textAlign: 'left',
-                    padding: '16px 18px',
+                    padding: '16px 16px',
                     cursor: 'pointer',
-                    background: isSelected ? 'rgba(255, 30, 45, 0.1)' : 'transparent',
+                    background: isSelected ? 'rgba(255, 30, 45, 0.14)' : isTdm ? 'rgba(255, 184, 0, 0.04)' : 'transparent',
                     border: 'none',
-                    borderRight: (isMobile ? idx % 2 === 0 : idx < 3) ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
-                    borderBottom: isMobile && idx < 2 ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
-                    borderTop: isSelected ? '2px solid #ff1e2d' : '2px solid transparent',
+                    borderRight: (isMobile ? (!isTdm && idx % 2 === 0) : idx < 4) ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
+                    borderBottom: isMobile && idx < 4 ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
+                    borderTop: isSelected ? '2px solid #ff1e2d' : isTdm ? '2px solid #ffb800' : '2px solid transparent',
                     transition: 'background 0.18s ease',
                   }}
                 >
-                  <div className="font-display" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', color: isSelected ? '#ff1e2d' : '#64748b' }}>
-                    MATCH {m.num} • {m.time}
+                  <div className="font-display" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', color: isTdm ? '#ffb800' : isSelected ? '#ff1e2d' : '#64748b' }}>
+                    {isTdm ? 'FINALS' : `MATCH ${m.num}`} • {m.time}
                   </div>
-                  <div className="font-esports" style={{ fontSize: 28, fontWeight: 800, color: '#ffffff', lineHeight: 1.05, marginTop: 4 }}>
+                  <div className="font-esports" style={{ fontSize: 26, fontWeight: 800, color: '#ffffff', lineHeight: 1.05, marginTop: 4 }}>
                     {m.map}
                   </div>
-                  <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', marginTop: 4, letterSpacing: '0.06em' }}>
+                  <div className="font-display" style={{ fontSize: 10, color: '#94a3b8', marginTop: 4, letterSpacing: '0.05em' }}>
                     {m.mode}
                   </div>
                 </button>
@@ -538,7 +541,7 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
 
           <div
             style={{
-              padding: '10px 20px',
+              padding: '12px 20px',
               borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               background: 'rgba(255, 255, 255, 0.02)',
               display: 'flex',
@@ -549,10 +552,10 @@ export default function HeroSection({ onBookNow, slots, onSecretAdmin, ticketsLi
             }}
           >
             <span className="font-display" style={{ fontSize: 11, color: '#cbd5e1' }}>
-              <strong style={{ color: '#ff1e2d' }}>BRIEFING:</strong> {MATCH_ROTATION[selectedMatch].focus}
+              <strong style={{ color: '#ff1e2d' }}>RULE:</strong> {MATCH_ROTATION[selectedMatch].focus}
             </span>
-            <span className="font-display" style={{ fontSize: 10, color: '#94a3b8', letterSpacing: '0.1em' }}>
-              1 KILL = 1 POINT • HIGHEST TOTAL KILLS WINS
+            <span className="font-display" style={{ fontSize: 10, color: '#ffb800', fontWeight: 700, letterSpacing: '0.08em' }}>
+              4 MATCHES (HIGHEST KILLS) → TOP 4 → TDM FOR 1ST &amp; RUNNER-UP
             </span>
           </div>
         </div>
